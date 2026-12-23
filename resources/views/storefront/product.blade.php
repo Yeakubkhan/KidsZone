@@ -1,6 +1,51 @@
 @extends('layouts.app')
-@section('title', $product->name)
-@section('meta_description', $product->short_description)
+@php
+    $shopName = \App\Support\ShopSettings::get('shop_name');
+    $seoTitle = $product->seo_title.' | '.$shopName;
+    $seoDescription = $product->seo_description;
+    $canonical = route('product.show', $product->slug);
+    $ogImage = str_starts_with($product->image_url, 'http') ? $product->image_url : url($product->image_url);
+    $jsonLd = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'image' => $product->all_images,
+        'description' => $seoDescription,
+        'sku' => $product->sku,
+        'brand' => $product->brand ? ['@type' => 'Brand', 'name' => $product->brand] : null,
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => $canonical,
+            'priceCurrency' => 'BDT',
+            'price' => number_format((float) $product->price, 2, '.', ''),
+            'availability' => $product->in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        ],
+        'aggregateRating' => $product->reviews_count > 0 ? [
+            '@type' => 'AggregateRating',
+            'ratingValue' => (string) $product->average_rating,
+            'reviewCount' => $product->reviews_count,
+        ] : null,
+    ], fn ($v) => $v !== null && $v !== '');
+@endphp
+@section('full_title', $seoTitle)
+@section('meta_description', $seoDescription)
+@push('meta')
+    @if($product->seo_keywords)<meta name="keywords" content="{{ $product->seo_keywords }}">@endif
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    @if($seoDescription)<meta property="og:description" content="{{ $seoDescription }}">@endif
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:site_name" content="{{ $shopName }}">
+    <meta property="product:price:amount" content="{{ number_format((float) $product->price, 2, '.', '') }}">
+    <meta property="product:price:currency" content="BDT">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    @if($seoDescription)<meta name="twitter:description" content="{{ $seoDescription }}">@endif
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) !!}</script>
+@endpush
 
 @section('content')
 <div class="container">
@@ -13,11 +58,52 @@
     </p>
 
     <div class="product-detail">
-        <div class="product-gallery">
-            @if($product->discount_percent)
-                <span class="discount-badge" style="font-size:13px;padding:5px 13px">-{{ $product->discount_percent }}%</span>
+        <div class="product-gallery-wrap">
+            <div class="product-gallery" data-gallery>
+                @if($product->discount_percent)
+                    <span class="discount-badge" style="font-size:13px;padding:5px 13px">-{{ $product->discount_percent }}%</span>
+                @endif
+                <div class="gallery-stage" data-gallery-stage tabindex="0" aria-label="Product images - click to zoom">
+                    @foreach($product->all_images as $i => $imageUrl)
+                        <img src="{{ $imageUrl }}" alt="{{ $product->name }} - image {{ $i + 1 }}"
+                             class="gallery-slide {{ $i === 0 ? 'active' : '' }}" data-gallery-slide
+                             @if($i > 0) loading="lazy" @endif draggable="false">
+                    @endforeach
+                    <span class="gallery-zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Hover to zoom, click to enlarge</span>
+                </div>
+                @if(count($product->all_images) > 1)
+                    <button type="button" class="gallery-arrow gallery-prev" data-gallery-prev aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" class="gallery-arrow gallery-next" data-gallery-next aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
+                    <span class="gallery-counter" data-gallery-counter>1 / {{ count($product->all_images) }}</span>
+                @endif
+            </div>
+            @if(count($product->all_images) > 1)
+                <div class="gallery-thumbs" data-gallery-thumbs>
+                    @foreach($product->all_images as $i => $imageUrl)
+                        <button type="button" class="gallery-thumb {{ $i === 0 ? 'active' : '' }}" data-gallery-thumb="{{ $i }}"
+                                aria-label="View image {{ $i + 1 }}">
+                            <img src="{{ $imageUrl }}" alt="" loading="lazy">
+                        </button>
+                    @endforeach
+                </div>
             @endif
-            <img src="{{ $product->image_url }}" alt="{{ $product->name }}">
+        </div>
+
+        <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Product image viewer">
+            <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="lightbox-toolbar">
+                <button type="button" class="lightbox-btn" data-lightbox-zoom-out aria-label="Zoom out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <button type="button" class="lightbox-btn" data-lightbox-zoom-reset aria-label="Reset zoom"><i class="fa-solid fa-expand"></i></button>
+                <button type="button" class="lightbox-btn" data-lightbox-zoom-in aria-label="Zoom in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            </div>
+            @if(count($product->all_images) > 1)
+                <button type="button" class="lightbox-btn lightbox-prev" data-lightbox-prev aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="lightbox-btn lightbox-next" data-lightbox-next aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
+                <span class="lightbox-counter" data-lightbox-counter>1 / {{ count($product->all_images) }}</span>
+            @endif
+            <div class="lightbox-stage" data-lightbox-stage>
+                <img src="{{ $product->all_images[0] }}" alt="{{ $product->name }}" data-lightbox-img draggable="false">
+            </div>
         </div>
 
         <div>
@@ -46,9 +132,18 @@
             <div class="detail-meta">
                 <div><b>Availability</b>{{ $product->in_stock ? 'In stock ('.$product->stock.' available)' : 'Out of stock' }}</div>
                 <div><b>Age group</b>{{ $product->age_group ?? 'All ages' }}</div>
-                <div><b>Brand</b>{{ $product->brand ?? 'KidsZone' }}</div>
+                <div><b>Brand</b>{{ $product->brand ?? $shopName }}</div>
                 <div><b>SKU</b>{{ $product->sku ?? '-' }}</div>
             </div>
+
+            @if(! empty($product->tags))
+                <div class="tag-chips">
+                    <span><i class="fa-solid fa-tags"></i> Tags:</span>
+                    @foreach((array) $product->tags as $tag)
+                        <a class="tag-chip" href="{{ route('shop', ['search' => $tag]) }}">{{ $tag }}</a>
+                    @endforeach
+                </div>
+            @endif
 
             <form action="{{ route('cart.add', $product) }}" method="POST" class="buy-row">
                 @csrf

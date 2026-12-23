@@ -53,6 +53,50 @@
                    value="{{ old('image_url', $product->image && str_starts_with($product->image, 'http') ? $product->image : '') }}"
                    placeholder="https://...">
         </div>
+
+        <div class="form-group">
+            <label><i class="fa-solid fa-images" style="color:var(--orange)"></i> Gallery images (multiple - shown as slider with zoom on product page)</label>
+            @if($product->exists && count($product->gallery_images))
+                <div class="gallery-admin-grid">
+                    @foreach($product->gallery_images as $galleryImage)
+                        <label class="gallery-admin-item">
+                            <img src="{{ \App\Models\Product::resolveImageUrl($galleryImage) }}" alt="Gallery image">
+                            <span><input type="checkbox" name="remove_gallery[]" value="{{ $galleryImage }}"> Remove</span>
+                        </label>
+                    @endforeach
+                </div>
+            @endif
+            <label for="gallery_files" style="font-weight:500">Upload gallery images (you can select multiple, max 8 total)</label>
+            <input class="form-control" type="file" id="gallery_files" name="gallery_files[]" accept="image/*" multiple>
+            <label for="gallery_urls" style="font-weight:500;margin-top:10px">Or gallery image URLs (one per line)</label>
+            <textarea class="form-control" id="gallery_urls" name="gallery_urls" style="min-height:76px"
+                      placeholder="https://example.com/image-1.jpg&#10;https://example.com/image-2.jpg">{{ old('gallery_urls') }}</textarea>
+        </div>
+
+        <div class="seo-box">
+            <h3 style="margin:0 0 4px"><i class="fa-solid fa-magnifying-glass" style="color:var(--orange)"></i> SEO</h3>
+            <p style="color:var(--muted);font-size:13px;margin:0 0 16px">Leave empty to auto-use the product name, short description and tags on the product page.</p>
+            <div class="form-group"><label for="meta_title">Meta title <small style="color:var(--muted);font-weight:500">(ideal ~60 characters)</small></label>
+                <input class="form-control" id="meta_title" name="meta_title" maxlength="255" data-char-counter
+                       value="{{ old('meta_title', $product->meta_title) }}"
+                       placeholder="{{ $product->name ?: 'Product name' }} - Buy online in Bangladesh">
+                <small class="char-count" data-char-count-for="meta_title"></small></div>
+            <div class="form-group"><label for="meta_description">Meta description <small style="color:var(--muted);font-weight:500">(ideal ~160 characters)</small></label>
+                <textarea class="form-control" id="meta_description" name="meta_description" maxlength="500" data-char-counter
+                          style="min-height:76px" placeholder="Short, attractive summary for Google search results...">{{ old('meta_description', $product->meta_description) }}</textarea>
+                <small class="char-count" data-char-count-for="meta_description"></small></div>
+            <div class="form-row">
+                <div class="form-group"><label for="meta_keywords">Meta keywords (comma separated)</label>
+                    <input class="form-control" id="meta_keywords" name="meta_keywords"
+                           value="{{ old('meta_keywords', $product->meta_keywords) }}"
+                           placeholder="kids toy, wooden blocks, baby gift"></div>
+                <div class="form-group"><label for="tags">Tags (comma separated)</label>
+                    <input class="form-control" id="tags" name="tags"
+                           value="{{ old('tags', $product->tags ? implode(', ', (array) $product->tags) : '') }}"
+                           placeholder="educational, gift, toddler"></div>
+            </div>
+            <small style="color:var(--muted)">Slug (URL) is in the field at the top of this form - changing it changes the product page URL.</small>
+        </div>
         <div class="switch-row">
             <label class="checkbox-row"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))> Featured / best seller</label>
             <label class="checkbox-row"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active))> Active (visible in store)</label>

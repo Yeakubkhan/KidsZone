@@ -138,4 +138,124 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    // Character counters (admin SEO fields)
+    document.querySelectorAll('[data-char-counter]').forEach(function (field) {
+        var counter = document.querySelector('[data-char-count-for="' + field.id + '"]');
+        if (!counter) return;
+        function updateCount() { counter.textContent = field.value.length + ' characters'; }
+        field.addEventListener('input', updateCount);
+        updateCount();
+    });
+
+    // Product gallery: slider + hover zoom + lightbox
+    document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
+        var stage = gallery.querySelector('[data-gallery-stage]');
+        var slides = Array.prototype.slice.call(gallery.querySelectorAll('[data-gallery-slide]'));
+        if (!stage || !slides.length) return;
+        var wrap = gallery.closest('.product-gallery-wrap') || gallery.parentElement;
+        var thumbs = Array.prototype.slice.call(wrap.querySelectorAll('[data-gallery-thumb]'));
+        var counter = gallery.querySelector('[data-gallery-counter]');
+        var current = 0;
+
+        var lightbox = document.querySelector('[data-lightbox]');
+        var lbImg = lightbox ? lightbox.querySelector('[data-lightbox-img]') : null;
+        var lbCounter = lightbox ? lightbox.querySelector('[data-lightbox-counter]') : null;
+        var lbZoom = 1;
+
+        function show(index) {
+            current = (index + slides.length) % slides.length;
+            slides.forEach(function (slide, i) { slide.classList.toggle('active', i === current); });
+            thumbs.forEach(function (thumb, i) { thumb.classList.toggle('active', i === current); });
+            if (counter) counter.textContent = (current + 1) + ' / ' + slides.length;
+            if (lbImg) lbImg.src = slides[current].src;
+            if (lbCounter) lbCounter.textContent = (current + 1) + ' / ' + slides.length;
+        }
+
+        var prev = gallery.querySelector('[data-gallery-prev]');
+        var next = gallery.querySelector('[data-gallery-next]');
+        if (prev) prev.addEventListener('click', function () { show(current - 1); });
+        if (next) next.addEventListener('click', function () { show(current + 1); });
+        thumbs.forEach(function (thumb, i) {
+            thumb.addEventListener('click', function () { show(i); });
+        });
+        stage.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') show(current - 1);
+            if (e.key === 'ArrowRight') show(current + 1);
+        });
+
+        // Hover magnifier (desktop, hover-capable devices)
+        if (window.matchMedia('(hover: hover)').matches) {
+            stage.addEventListener('mousemove', function (e) {
+                var rect = stage.getBoundingClientRect();
+                var x = ((e.clientX - rect.left) / rect.width) * 100;
+                var y = ((e.clientY - rect.top) / rect.height) * 100;
+                slides[current].style.transformOrigin = x + '% ' + y + '%';
+                stage.classList.add('zooming');
+            });
+            stage.addEventListener('mouseleave', function () { stage.classList.remove('zooming'); });
+        }
+
+        // Touch swipe on stage
+        var touchX = null;
+        stage.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+        stage.addEventListener('touchend', function (e) {
+            if (touchX === null) return;
+            var dx = e.changedTouches[0].clientX - touchX;
+            if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+            touchX = null;
+        }, { passive: true });
+
+        // Lightbox
+        function setLbZoom(zoom) {
+            lbZoom = Math.max(1, Math.min(3, zoom));
+            if (lbImg) {
+                lbImg.style.transform = 'scale(' + lbZoom + ')';
+                lbImg.classList.toggle('zoomed', lbZoom > 1);
+            }
+        }
+        function openLightbox() {
+            if (!lightbox) return;
+            show(current);
+            setLbZoom(1);
+            lightbox.hidden = false;
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLightbox() {
+            if (!lightbox) return;
+            lightbox.hidden = true;
+            document.body.style.overflow = '';
+            setLbZoom(1);
+        }
+        stage.addEventListener('click', openLightbox);
+
+        if (lightbox) {
+            lightbox.querySelector('[data-lightbox-close]').addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', function (e) {
+                if (e.target === lightbox || e.target.hasAttribute('data-lightbox-stage')) closeLightbox();
+            });
+            var lbPrev = lightbox.querySelector('[data-lightbox-prev]');
+            var lbNext = lightbox.querySelector('[data-lightbox-next]');
+            if (lbPrev) lbPrev.addEventListener('click', function () { show(current - 1); setLbZoom(1); });
+            if (lbNext) lbNext.addEventListener('click', function () { show(current + 1); setLbZoom(1); });
+            lightbox.querySelector('[data-lightbox-zoom-in]').addEventListener('click', function () { setLbZoom(lbZoom + 0.5); });
+            lightbox.querySelector('[data-lightbox-zoom-out]').addEventListener('click', function () { setLbZoom(lbZoom - 0.5); });
+            lightbox.querySelector('[data-lightbox-zoom-reset]').addEventListener('click', function () { setLbZoom(1); });
+            if (lbImg) lbImg.addEventListener('click', function () { setLbZoom(lbZoom > 1 ? 1 : 2); });
+            document.addEventListener('keydown', function (e) {
+                if (lightbox.hidden) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') { show(current - 1); setLbZoom(1); }
+                if (e.key === 'ArrowRight') { show(current + 1); setLbZoom(1); }
+            });
+            var lbTouchX = null;
+            lightbox.addEventListener('touchstart', function (e) { lbTouchX = e.changedTouches[0].clientX; }, { passive: true });
+            lightbox.addEventListener('touchend', function (e) {
+                if (lbTouchX === null || lbZoom > 1) return;
+                var dx = e.changedTouches[0].clientX - lbTouchX;
+                if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+                lbTouchX = null;
+            }, { passive: true });
+        }
+    });
 });

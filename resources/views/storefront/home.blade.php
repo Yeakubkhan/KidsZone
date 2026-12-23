@@ -4,44 +4,14 @@
 @section('content')
 <div class="container hero-wrap">
     <section class="hero" aria-label="Featured offers">
-        @php
-            $slides = [
-                [
-                    'badge' => 'New Arrival',
-                    'title' => 'Play, learn &amp; <span class="accent">grow happy</span> every day',
-                    'text' => 'Discover our new collection of safe, colourful toys and essentials made for little hands and big imaginations.',
-                    'cta' => 'Discover the collection',
-                    'link' => route('shop'),
-                    'image' => 'https://images.unsplash.com/photo-1472162072942-cd5147eb3902?auto=format&fit=crop&w=1200&q=80',
-                    'script' => 'Feel<br>the joy',
-                ],
-                [
-                    'badge' => 'Back to School',
-                    'title' => 'School days made <span class="accent">bright &amp; easy</span>',
-                    'text' => 'Backpacks, books and learning kits your child will love - ready for a great school year.',
-                    'cta' => 'Shop school essentials',
-                    'link' => route('shop', ['category' => 'school-bags']),
-                    'image' => 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80',
-                    'script' => 'Ready<br>to learn',
-                ],
-                [
-                    'badge' => 'Baby Care',
-                    'title' => 'Gentle care for your <span class="accent">little one</span>',
-                    'text' => 'Soft fabrics, safe feeding gear and newborn essentials trusted by parents across Bangladesh.',
-                    'cta' => 'Shop baby care',
-                    'link' => route('shop', ['category' => 'baby-care']),
-                    'image' => 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=1200&q=80',
-                    'script' => 'Soft &amp;<br>safe',
-                ],
-            ];
-        @endphp
+        @php $slides = \App\Support\ShopSettings::slides(); $promo = \App\Support\ShopSettings::promo(); @endphp
         @foreach($slides as $i => $slide)
             <div class="hero-slide {{ $i === 0 ? 'active' : '' }}">
                 <div class="hero-copy">
-                    <span class="badge"><i class="fa-solid fa-circle" style="font-size:7px;vertical-align:middle"></i> {{ $slide['badge'] }}</span>
-                    <h1>{!! $slide['title'] !!}</h1>
-                    <p>{{ $slide['text'] }}</p>
-                    <a href="{{ $slide['link'] }}" class="btn">{{ $slide['cta'] }} <i class="fa-solid fa-arrow-right"></i></a>
+                    @if($slide['badge'])<span class="badge"><i class="fa-solid fa-circle" style="font-size:7px;vertical-align:middle"></i> {{ $slide['badge'] }}</span>@endif
+                    <h1>{{ $slide['title'] }} @if($slide['accent'])<span class="accent">{{ $slide['accent'] }}</span>@endif {{ $slide['title_suffix'] }}</h1>
+                    <p>{{ $slide['subtitle'] }}</p>
+                    @if($slide['button_text'])<a href="{{ $slide['button_link'] }}" class="btn">{{ $slide['button_text'] }} <i class="fa-solid fa-arrow-right"></i></a>@endif
                     <div class="hero-trust">
                         <div><i class="fa-solid fa-truck-fast"></i><span>Fast delivery<br>all over Bangladesh</span></div>
                         <div><i class="fa-solid fa-shield-halved"></i><span>Secure payment<br>100% reliable</span></div>
@@ -49,8 +19,8 @@
                     </div>
                 </div>
                 <div class="hero-media">
-                    <img src="{{ $slide['image'] }}" alt="KidsZone featured collection">
-                    <span class="hero-script">{!! $slide['script'] !!}</span>
+                    <img src="{{ $slide['image'] }}" alt="{{ \App\Support\ShopSettings::get('shop_name') }} featured collection">
+                    @if($slide['script'])<span class="hero-script">{!! nl2br(e($slide['script'])) !!}</span>@endif
                 </div>
             </div>
         @endforeach
@@ -98,14 +68,14 @@
 <div class="container">
     <section class="promo">
         <div class="promo-copy">
-            <span class="badge">Special Offer</span>
-            <h2>Up to <span class="accent">-30%</span><br>on a selection of products</h2>
-            <p>Equip your little ones with the best brands and take advantage of our limited-time offers. Extra 10% off with coupon KIDS10.</p>
-            <a href="{{ route('shop') }}" class="btn">See the offer <i class="fa-solid fa-arrow-right"></i></a>
+            @if($promo['badge'])<span class="badge">{{ $promo['badge'] }}</span>@endif
+            <h2>{{ $promo['title'] }} @if($promo['accent'])<span class="accent">{{ $promo['accent'] }}</span>@endif<br>{{ $promo['title_suffix'] }}</h2>
+            <p>{{ $promo['subtitle'] }}</p>
+            @if($promo['button_text'])<a href="{{ $promo['button_link'] }}" class="btn">{{ $promo['button_text'] }} <i class="fa-solid fa-arrow-right"></i></a>@endif
         </div>
         <div class="promo-media">
-            <img src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1200&q=80" alt="Kids playing with toys" loading="lazy">
-            <span class="promo-script">Play &amp;<br>Style</span>
+            <img src="{{ $promo['image'] }}" alt="Kids playing with toys" loading="lazy">
+            @if($promo['script'])<span class="promo-script">{!! nl2br(e($promo['script'])) !!}</span>@endif
         </div>
     </section>
 

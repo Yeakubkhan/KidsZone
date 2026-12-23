@@ -13,7 +13,10 @@ No Vite/npm build is required to run the site — CSS and JavaScript are plain f
 ### Storefront
 - Home page with 3-slide hero slider, category cards, best sellers, promo banner, trust badges, new arrivals
 - Shop page with category filter, search, age-group filter, price range, sorting and pagination
-- Product detail with rating/reviews, stock status, quantity selector, related products, review submission
+- Product detail with multi-image gallery slider (thumbnails, arrows, swipe), hover zoom +
+  fullscreen lightbox zoom, rating/reviews, stock status, quantity selector, related products,
+  review submission, and full SEO (meta title/description/keywords, Open Graph, Twitter card,
+  canonical URL, Product JSON-LD schema, clickable tags)
 - Session cart (guest + logged in), coupon codes, delivery charge logic
   (inside Dhaka ৳60, outside Dhaka ৳120, free on orders of ৳2,000+ after discount)
 - Checkout (login required) with Cash on Delivery, bKash and Nagad (manual payment with Transaction ID)
@@ -29,7 +32,8 @@ No Vite/npm build is required to run the site — CSS and JavaScript are plain f
 ### Admin panel (`/admin`, role based)
 - Dashboard: delivered revenue, orders, products, customers, 7-day sales chart,
   orders by status, low-stock products, recent orders
-- Products: create/edit/delete, image upload or image URL, category, price/compare price,
+- Products: create/edit/delete, main image + multiple gallery images (upload or URLs),
+  SEO fields (meta title/description/keywords, tags, editable slug), category, price/compare price,
   stock, SKU, brand, age group, featured/active toggles, search + category filter
 - Categories: create/edit/delete (a category with products cannot be deleted), image upload or URL
 - Orders: status filter, search by order number/phone/name, order detail,
@@ -37,6 +41,11 @@ No Vite/npm build is required to run the site — CSS and JavaScript are plain f
   download invoice PDF + delivery slip PDF from the orders list or order detail
   (customers can also download their own invoice from their account)
 - Customers list, reviews moderation, coupons CRUD, contact messages, newsletter subscribers
+- **Settings** (`/admin/settings`): shop name, tagline, logo, footer text, contact details
+  (hotline, email, address, social links, bKash/Nagad numbers shown at checkout),
+  3 hero banner slides (badge, title, highlighted words, subtitle, button, image upload/URL)
+  and the promo banner — changes apply to the storefront, footer, contact page,
+  checkout and invoice/delivery-slip PDFs immediately
 
 ### Roles
 - `admin` — full admin panel access

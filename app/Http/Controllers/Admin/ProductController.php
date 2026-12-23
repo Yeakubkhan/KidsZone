@@ -40,7 +40,8 @@ class ProductController extends Controller
     {
         $data = $this->validated($request);
         $data['image'] = $this->handleImage($request, $data);
-        unset($data['image_url'], $data['image_file']);
+        $data['gallery'] = $this->handleGallery($request, $data);
+        unset($data['image_url'], $data['image_file'], $data['gallery_files'], $data['gallery_urls'], $data['remove_gallery']);
         Product::create($data);
 
         return redirect()->route('admin.products.index')->with('success', 'Product created.');
@@ -58,7 +59,8 @@ class ProductController extends Controller
     {
         $data = $this->validated($request, $product);
         $data['image'] = $this->handleImage($request, $data, $product);
-        unset($data['image_url'], $data['image_file']);
+        $data['gallery'] = $this->handleGallery($request, $data, $product);
+        unset($data['image_url'], $data['image_file'], $data['gallery_files'], $data['gallery_urls'], $data['remove_gallery']);
         $product->update($data);
 
         return redirect()->route('admin.products.index')->with('success', 'Product updated.');
@@ -66,8 +68,13 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        if ($product->image && ! Str::startsWith($product->image, ['http://', 'https://'])) {
+        if ($product->image && ! Str::startsWith($product->image, ['http://', 'https://', '//'])) {
             Storage::disk('public')->delete($product->image);
+        }
+        foreach ($product->gallery_images as $galleryImage) {
+            if (! Str::startsWith($galleryImage, ['http://', 'https://', '//'])) {
+                Storage::disk('public')->delete($galleryImage);
+            }
         }
         $product->delete();
 
@@ -90,6 +97,15 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'image_url' => ['nullable', 'url', 'max:1000'],
             'image_file' => ['nullable', 'image', 'max:4096'],
+            'gallery_files' => ['nullable', 'array', 'max:8'],
+            'gallery_files.*' => ['image', 'max:4096'],
+            'gallery_urls' => ['nullable', 'string', 'max:5000'],
+            'remove_gallery' => ['nullable', 'array'],
+            'remove_gallery.*' => ['string', 'max:1000'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
+            'meta_keywords' => ['nullable', 'string', 'max:500'],
+            'tags' => ['nullable', 'string', 'max:1000'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
         ]);
@@ -98,8 +114,54 @@ class ProductController extends Controller
         if (! empty($data['slug'])) {
             $data['slug'] = Str::slug($data['slug']);
         }
+        // Tags: comma-separated input -> trimmed, de-duplicated array
+        $data['tags'] = collect(explode(',', (string) ($data['tags'] ?? '')))
+            ->map(fn ($tag) => trim($tag))
+            ->filter()
+            ->unique(fn ($tag) => Str::lower($tag))
+            ->take(20)
+            ->values()
+            ->all();
+        foreach (['meta_title', 'meta_description', 'meta_keywords'] as $seoField) {
+            $data[$seoField] = filled($data[$seoField] ?? null) ? trim($data[$seoField]) : null;
+        }
 
         return $data;
+    }
+
+    /**
+     * Merge kept existing gallery images + new uploads + new URLs (max 8).
+     * Removed local files are deleted from the public disk.
+     */
+    private function handleGallery(Request $request, array $data, ?Product $product = null): array
+    {
+        $existing = $product ? $product->gallery_images : [];
+        $remove = (array) ($data['remove_gallery'] ?? []);
+        $kept = [];
+        foreach ($existing as $image) {
+            if (in_array($image, $remove, true)) {
+                if (! Str::startsWith($image, ['http://', 'https://', '//'])) {
+                    Storage::disk('public')->delete($image);
+                }
+                continue;
+            }
+            $kept[] = $image;
+        }
+
+        foreach ((array) $request->file('gallery_files', []) as $file) {
+            if ($file) {
+                $kept[] = $file->store('products/gallery', 'public');
+            }
+        }
+
+        foreach (preg_split('/\r\n|\r|\n/', (string) ($data['gallery_urls'] ?? '')) as $line) {
+            $url = trim($line);
+            if ($url !== '' && filter_var($url, FILTER_VALIDATE_URL)) {
+                $kept[] = $url;
+            }
+        }
+
+        return array_slice(array_values(array_unique($kept)), 0, 8);
     }
 
     private function handleImage(Request $request, array $data, ?Product $product = null): ?string
@@ -118,3 +180,4 @@ class ProductController extends Controller
         return $product?->image;
     }
 }
+

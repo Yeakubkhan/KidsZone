@@ -173,8 +173,8 @@ class OrderPdf
     {
         $y = self::PAGE_H - 64;
         $this->line(self::MARGIN, $y - 16, self::PAGE_W - self::MARGIN, $y - 16, [0.85, 0.89, 0.93]);
-        $this->text(self::MARGIN, $y, 'Thank you for shopping with KidsZone!', 10.5, true, self::NAVY);
-        $this->text(self::MARGIN, $y + 15, 'Hotline: 01700-000000  |  hello@kidszone.example  |  Dhaka, Bangladesh', 9, false, self::MUTED);
+        $this->text(self::MARGIN, $y, 'Thank you for shopping with '.ShopSettings::get('shop_name').'!', 10.5, true, self::NAVY);
+        $this->text(self::MARGIN, $y + 15, 'Hotline: '.ShopSettings::get('hotline').'  |  '.ShopSettings::get('contact_email').'  |  '.ShopSettings::get('contact_address'), 9, false, self::MUTED);
         $this->textRight(self::PAGE_W - self::MARGIN, $y + 15, 'Page '.(count($this->pages) + 1), 9, false, self::MUTED);
     }
 
@@ -259,8 +259,8 @@ class OrderPdf
         // Sender + signatures pinned near the bottom
         $sy = self::PAGE_H - 150;
         $this->line(self::MARGIN, $sy - 18, self::PAGE_W - self::MARGIN, $sy - 18, [0.85, 0.89, 0.93]);
-        $this->text(self::MARGIN, $sy, 'From: KidsZone, Dhaka, Bangladesh', 10.5, true, self::NAVY);
-        $this->text(self::MARGIN, $sy + 15, 'Hotline: 01700-000000  |  hello@kidszone.example', 9.5, false, self::MUTED);
+        $this->text(self::MARGIN, $sy, 'From: '.ShopSettings::get('shop_name').', '.ShopSettings::get('contact_address'), 10.5, true, self::NAVY);
+        $this->text(self::MARGIN, $sy + 15, 'Hotline: '.ShopSettings::get('hotline').'  |  '.ShopSettings::get('contact_email'), 9.5, false, self::MUTED);
         $sigY = self::PAGE_H - 78;
         $this->line(self::MARGIN, $sigY, self::MARGIN + 190, $sigY, self::MUTED);
         $this->text(self::MARGIN, $sigY + 16, 'Delivered by (signature)', 9.5, false, self::MUTED);
@@ -274,7 +274,7 @@ class OrderPdf
     {
         $this->rect(0, 0, self::PAGE_W, 88, self::NAVY);
         $this->rect(0, 88, self::PAGE_W, 6, self::ORANGE);
-        $this->text(self::MARGIN, 44, 'KidsZone', 26, true, [1, 1, 1]);
+        $this->text(self::MARGIN, 44, (string) ShopSettings::get('shop_name'), 26, true, [1, 1, 1]);
         $this->text(self::MARGIN, 64, 'Happy Kids, Happy Shopping', 9.5, false, [0.75, 0.83, 0.93]);
         $this->textRight(self::PAGE_W - self::MARGIN, 44, $title, 20, true, [1, 1, 1]);
         $this->textRight(self::PAGE_W - self::MARGIN, 64, $orderNumber, 11, true, [1, 0.85, 0.7]);
@@ -458,7 +458,7 @@ class OrderPdf
             $objects[$contentObj] = '<< /Length '.strlen($stream)." >>\nstream\n".$stream.'endstream';
         }
         $infoObj = 5 + $pageCount * 2;
-        $objects[$infoObj] = '<< /Title ('.$this->escape($title).') /Producer (KidsZone) >>';
+        $objects[$infoObj] = '<< /Title ('.$this->escape($title).') /Producer ('.$this->escape((string) ShopSettings::get('shop_name')).') >>';
 
         $pdf = "%PDF-1.4\n";
         $offsets = [];

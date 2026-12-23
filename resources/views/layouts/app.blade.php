@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'KidsZone') - KidsZone | Happy Kids, Happy Shopping</title>
-    <meta name="description" content="@yield('meta_description', 'KidsZone - toys, baby care, kids fashion, shoes, school essentials and books delivered anywhere in Bangladesh.')">
+    @php $shopName = \App\Support\ShopSettings::get('shop_name'); $shopTagline = \App\Support\ShopSettings::get('shop_tagline'); @endphp
+    <title>@hasSection('full_title')@yield('full_title')@else@yield('title', $shopName) - {{ $shopName }} | {{ $shopTagline }}@endif</title>
+    <meta name="description" content="@yield('meta_description', $shopName.' - toys, baby care, kids fashion, shoes, school essentials and books delivered anywhere in Bangladesh.')">
+    @stack('meta')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -17,16 +19,20 @@
         <span><i class="fa-solid fa-truck-fast"></i> Free delivery on orders over ৳2,000</span>
         <span class="hide-sm">
             <a href="{{ route('track') }}"><i class="fa-solid fa-box"></i> Track Order</a>
-            &nbsp;|&nbsp; <i class="fa-solid fa-phone"></i> Hotline: 01700-000000
+            &nbsp;|&nbsp; <i class="fa-solid fa-phone"></i> Hotline: {{ \App\Support\ShopSettings::get('hotline') }}
         </span>
     </div>
 </div>
 
 <header class="site-header">
     <div class="header-inner">
-        <a href="{{ route('home') }}" class="logo" aria-label="KidsZone home">
-            <span class="logo-mark">K</span>
-            <span class="logo-text"><b>Kids<span>Zone</span></b><small>Happy Kids, Happy Shopping</small></span>
+        <a href="{{ route('home') }}" class="logo" aria-label="{{ $shopName }} home">
+            @if(\App\Support\ShopSettings::logoUrl())
+                <img class="logo-img" src="{{ \App\Support\ShopSettings::logoUrl() }}" alt="{{ $shopName }} logo">
+            @else
+                <span class="logo-mark">{{ strtoupper(substr($shopName, 0, 1)) }}</span>
+            @endif
+            <span class="logo-text"><b>{{ $shopName }}</b><small>{{ $shopTagline }}</small></span>
         </a>
 
         @php
@@ -133,10 +139,14 @@
     <div class="container footer-grid">
         <div class="footer-logo">
             <a href="{{ route('home') }}" class="logo">
-                <span class="logo-mark">K</span>
-                <span class="logo-text"><b>Kids<span>Zone</span></b><small style="color:#93a9c4">Happy Kids, Happy Shopping</small></span>
+                @if(\App\Support\ShopSettings::logoUrl())
+                    <img class="logo-img" src="{{ \App\Support\ShopSettings::logoUrl() }}" alt="{{ $shopName }} logo">
+                @else
+                    <span class="logo-mark">{{ strtoupper(substr($shopName, 0, 1)) }}</span>
+                @endif
+                <span class="logo-text"><b>{{ $shopName }}</b><small style="color:#93a9c4">{{ $shopTagline }}</small></span>
             </a>
-            <p class="footer-about">Your online shop for toys, baby care, fashion and learning essentials - for a simple, happy and connected childhood.</p>
+            <p class="footer-about">{{ \App\Support\ShopSettings::get('footer_about') }}</p>
         </div>
         <div>
             <h4>Useful Links</h4>
@@ -149,15 +159,15 @@
         <div>
             <h4>Follow Us</h4>
             <div class="socials">
-                <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-                <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <a href="{{ \App\Support\ShopSettings::get('facebook_url') }}" aria-label="Facebook" @if(\App\Support\ShopSettings::get('facebook_url') !== '#') target="_blank" rel="noopener" @endif><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="{{ \App\Support\ShopSettings::get('instagram_url') }}" aria-label="Instagram" @if(\App\Support\ShopSettings::get('instagram_url') !== '#') target="_blank" rel="noopener" @endif><i class="fa-brands fa-instagram"></i></a>
+                <a href="{{ \App\Support\ShopSettings::get('tiktok_url') }}" aria-label="TikTok" @if(\App\Support\ShopSettings::get('tiktok_url') !== '#') target="_blank" rel="noopener" @endif><i class="fa-brands fa-tiktok"></i></a>
+                <a href="{{ \App\Support\ShopSettings::get('youtube_url') }}" aria-label="YouTube" @if(\App\Support\ShopSettings::get('youtube_url') !== '#') target="_blank" rel="noopener" @endif><i class="fa-brands fa-youtube"></i></a>
             </div>
             <h4 style="margin-top:26px">Contact</h4>
-            <a href="tel:+8801700000000"><i class="fa-solid fa-phone"></i> 01700-000000</a>
-            <a href="mailto:hello@kidszone.example"><i class="fa-solid fa-envelope"></i> hello@kidszone.example</a>
-            <a href="{{ route('contact') }}"><i class="fa-solid fa-location-dot"></i> Dhaka, Bangladesh</a>
+            <a href="tel:{{ preg_replace('/[^0-9+]/', '', (string) \App\Support\ShopSettings::get('hotline')) }}"><i class="fa-solid fa-phone"></i> {{ \App\Support\ShopSettings::get('hotline') }}</a>
+            <a href="mailto:{{ \App\Support\ShopSettings::get('contact_email') }}"><i class="fa-solid fa-envelope"></i> {{ \App\Support\ShopSettings::get('contact_email') }}</a>
+            <a href="{{ route('contact') }}"><i class="fa-solid fa-location-dot"></i> {{ \App\Support\ShopSettings::get('contact_address') }}</a>
         </div>
         <div>
             <h4>Newsletter</h4>
@@ -171,7 +181,7 @@
         </div>
     </div>
     <div class="footer-bottom">
-        <span>&copy; {{ date('Y') }} KidsZone. All rights reserved.</span>
+        <span>&copy; {{ date('Y') }} {{ $shopName }}. All rights reserved.</span>
         <span>
             <a href="{{ route('terms') }}">Terms &amp; Conditions</a>
             <a href="{{ route('privacy') }}">Privacy Policy</a>

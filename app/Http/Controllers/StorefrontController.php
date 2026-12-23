@@ -38,7 +38,9 @@ class StorefrontController extends Controller
             $term = '%'.$request->search.'%';
             $query->where(fn ($q) => $q->where('name', 'like', $term)
                 ->orWhere('brand', 'like', $term)
-                ->orWhere('short_description', 'like', $term));
+                ->orWhere('short_description', 'like', $term)
+                ->orWhere('tags', 'like', $term)
+                ->orWhere('meta_keywords', 'like', $term));
         }
         if ($request->filled('min_price')) {
             $query->where('price', '>=', (float) $request->min_price);
@@ -121,7 +123,7 @@ class StorefrontController extends Controller
         $data = $request->validate(['email' => ['required', 'email', 'max:150']]);
         NewsletterSubscriber::firstOrCreate(['email' => strtolower($data['email'])]);
 
-        return back()->with('success', 'Subscribed! Welcome to the KidsZone family.');
+        return back()->with('success', 'Subscribed! Welcome to the '.\App\Support\ShopSettings::get('shop_name').' family.');
     }
 
     public function track(Request $request)

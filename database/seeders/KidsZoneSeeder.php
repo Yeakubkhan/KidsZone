@@ -7,15 +7,21 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Support\ShopSettings;
 
 class KidsZoneSeeder extends Seeder
 {
     public function run(): void
     {
+        // Default shop settings (firstOrCreate: re-seeding never overwrites
+        // values the admin changed in Admin -> Settings)
+        Setting::seedDefaults(ShopSettings::defaults());
+
         $img = fn (string $id) => "https://images.unsplash.com/photo-{$id}?auto=format&fit=crop&w=800&q=80";
 
         $admin = User::updateOrCreate(
@@ -76,7 +82,17 @@ class KidsZoneSeeder extends Seeder
         ];
 
         $products = [];
+        $imagePool = array_column($productData, 6);
         foreach ($productData as $i => [$name, $cat, $price, $compare, $stock, $sold, $image, $age, $brand, $featured]) {
+            // Demo gallery: two more images from the pool (different from main)
+            $gallery = [];
+            foreach ([3, 7] as $offset) {
+                $candidate = $imagePool[($i + $offset) % count($imagePool)];
+                if ($candidate !== $image) {
+                    $gallery[] = $img($candidate);
+                }
+            }
+            $tags = [Str::lower($cat), 'kids', Str::lower($brand), 'gift for kids'];
             $products[] = Product::updateOrCreate(
                 ['slug' => Str::slug($name)],
                 [
@@ -94,6 +110,11 @@ class KidsZoneSeeder extends Seeder
                     'stock' => $stock,
                     'sold_count' => $sold,
                     'image' => $img($image),
+                    'gallery' => $gallery,
+                    'meta_title' => $name.' - Buy Online in Bangladesh',
+                    'meta_description' => 'Buy '.$name.' online in Bangladesh at the best price. Quality-checked '.$cat.' for '.$age.', cash on delivery, bKash and Nagad payment, fast delivery nationwide.',
+                    'meta_keywords' => Str::lower($name).', '.Str::lower($cat).', kids online shop bangladesh, '.Str::lower($brand),
+                    'tags' => $tags,
                     'is_featured' => $featured,
                     'is_active' => true,
                 ]

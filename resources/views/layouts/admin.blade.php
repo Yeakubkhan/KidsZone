@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin') - KidsZone Admin</title>
+    <title>@yield('title', 'Admin') - {{ \App\Support\ShopSettings::get('shop_name') }} Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -15,7 +15,7 @@
     <div class="container">
         <a href="{{ route('admin.dashboard') }}" class="logo">
             <span class="logo-mark">K</span>
-            <span class="logo-text"><b>Kids<span>Zone</span></b><small>Admin Panel</small></span>
+            <span class="logo-text"><b>{{ \App\Support\ShopSettings::get('shop_name') }}</b><small>Admin Panel</small></span>
         </a>
         <span class="spacer"></span>
         <a href="{{ route('home') }}" class="btn btn-outline btn-sm"><i class="fa-solid fa-store"></i> View Store</a>
@@ -56,6 +56,8 @@
                 <span class="count-pill">{{ \App\Models\ContactMessage::where('is_read', false)->count() }}</span></a>
             <a href="{{ route('admin.subscribers') }}" class="{{ request()->routeIs('admin.subscribers') ? 'active' : '' }}">
                 <i class="fa-solid fa-newspaper"></i> Subscribers</a>
+            <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-gear"></i> Settings</a>
         </aside>
         <div>
             @yield('panel')

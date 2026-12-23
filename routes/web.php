@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MiscController as AdminMiscController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -89,4 +90,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/messages/{message}', [AdminMiscController::class, 'destroyMessage'])->name('messages.destroy');
     Route::get('/subscribers', [AdminMiscController::class, 'subscribers'])->name('subscribers');
     Route::delete('/subscribers/{subscriber}', [AdminMiscController::class, 'destroySubscriber'])->name('subscribers.destroy');
+    Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
+    Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
 });

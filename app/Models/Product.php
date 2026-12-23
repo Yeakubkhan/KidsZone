@@ -14,7 +14,8 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'name', 'slug', 'sku', 'brand', 'age_group',
         'short_description', 'description', 'price', 'compare_price',
-        'stock', 'sold_count', 'image', 'is_featured', 'is_active',
+        'stock', 'sold_count', 'image', 'gallery', 'is_featured', 'is_active',
+        'meta_title', 'meta_description', 'meta_keywords', 'tags',
     ];
 
     protected function casts(): array
@@ -26,6 +27,8 @@ class Product extends Model
             'sold_count' => 'integer',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'gallery' => 'array',
+            'tags' => 'array',
         ];
     }
 
@@ -89,6 +92,49 @@ class Product extends Model
     public function getImageUrlAttribute(): string
     {
         return static::resolveImageUrl($this->image);
+    }
+
+    /** Gallery image values (paths/URLs), excluding the main image. */
+    public function getGalleryImagesAttribute(): array
+    {
+        return array_values(array_filter((array) ($this->gallery ?? [])));
+    }
+
+    /** All product images as resolved URLs: main image first, then gallery. */
+    public function getAllImagesAttribute(): array
+    {
+        $images = array_merge([$this->image], $this->gallery_images);
+        $urls = [];
+        foreach ($images as $image) {
+            if (! $image) {
+                continue;
+            }
+            $url = static::resolveImageUrl($image);
+            if (! in_array($url, $urls, true)) {
+                $urls[] = $url;
+            }
+        }
+
+        return $urls ?: [static::resolveImageUrl(null)];
+    }
+
+    public function getSeoTitleAttribute(): string
+    {
+        return $this->meta_title ?: $this->name;
+    }
+
+    public function getSeoDescriptionAttribute(): ?string
+    {
+        return $this->meta_description ?: $this->short_description;
+    }
+
+    public function getSeoKeywordsAttribute(): ?string
+    {
+        if ($this->meta_keywords) {
+            return $this->meta_keywords;
+        }
+
+        return ! empty($this->tags) ? implode(', ', (array) $this->tags) : null;
     }
 
     public function getDiscountPercentAttribute(): ?int

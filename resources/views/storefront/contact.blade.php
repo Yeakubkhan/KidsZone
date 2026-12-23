@@ -28,9 +28,9 @@
         <div class="card">
             <h3 style="margin-top:0">Contact information</h3>
             <dl class="kv">
-                <dt><i class="fa-solid fa-phone"></i> Hotline</dt><dd>01700-000000 (9am - 9pm)</dd>
-                <dt><i class="fa-solid fa-envelope"></i> Email</dt><dd>hello@kidszone.example</dd>
-                <dt><i class="fa-solid fa-location-dot"></i> Address</dt><dd>Dhaka, Bangladesh</dd>
+                <dt><i class="fa-solid fa-phone"></i> Hotline</dt><dd>{{ \App\Support\ShopSettings::get('hotline') }} (9am - 9pm)</dd>
+                <dt><i class="fa-solid fa-envelope"></i> Email</dt><dd>{{ \App\Support\ShopSettings::get('contact_email') }}</dd>
+                <dt><i class="fa-solid fa-location-dot"></i> Address</dt><dd>{{ \App\Support\ShopSettings::get('contact_address') }}</dd>
                 <dt><i class="fa-solid fa-truck-fast"></i> Delivery</dt><dd>Inside Dhaka ৳60, outside Dhaka ৳120. Free over ৳2,000.</dd>
             </dl>
         </div>

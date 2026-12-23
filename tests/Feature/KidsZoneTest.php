@@ -282,3 +282,128 @@ test('customer can download own invoice but not another customers', function () 
 
     $this->actingAs($other)->get(route('account.orders.invoice', $order))->assertForbidden();
 });
+
+test('admin can update shop settings and homepage reflects them', function () {
+    $admin = kzAdmin();
+
+    $this->actingAs($admin)->get(route('admin.settings.edit'))
+        ->assertOk()
+        ->assertSee('Shop Settings')
+        ->assertSee('Hero Banner - Slide 1');
+
+    $this->actingAs($admin)->post(route('admin.settings.update'), [
+        'shop_name' => 'ToyWorld BD',
+        'shop_tagline' => 'Play More, Smile More',
+        'hotline' => '01811-223344',
+        'contact_email' => 'hello@toyworld.example',
+        'contact_address' => 'Mirpur, Dhaka',
+        'bkash_number' => '01811-223344',
+        'nagad_number' => '01811-223344',
+        'hero_slide_1_badge' => 'Eid Offer',
+        'hero_slide_1_title' => 'Eid toys for',
+        'hero_slide_1_accent' => 'every kid',
+        'hero_slide_1_button_text' => 'Shop Eid collection',
+        'hero_slide_1_button_link' => '/shop',
+        'hero_slide_1_image_url' => 'https://example.com/eid-banner.jpg',
+    ])->assertRedirect(route('admin.settings.edit'));
+
+    $this->assertDatabaseHas('settings', ['key' => 'shop_name', 'value' => 'ToyWorld BD']);
+    $this->assertDatabaseHas('settings', ['key' => 'hero_slide_1_image', 'value' => 'https://example.com/eid-banner.jpg']);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('ToyWorld BD')
+        ->assertSee('01811-223344')
+        ->assertSee('Eid Offer')
+        ->assertSee('every kid')
+        ->assertSee('eid-banner.jpg', false);
+
+    $this->get('/contact')->assertOk()->assertSee('hello@toyworld.example')->assertSee('Mirpur, Dhaka');
+});
+
+test('customer and guest cannot access shop settings', function () {
+    $this->actingAs(kzCustomer())->get(route('admin.settings.edit'))->assertForbidden();
+    $this->actingAs(kzCustomer())->post(route('admin.settings.update'), ['shop_name' => 'Hacked'])->assertForbidden();
+    auth()->logout();
+    $this->get(route('admin.settings.edit'))->assertRedirect(route('login'));
+    $this->assertDatabaseMissing('settings', ['key' => 'shop_name', 'value' => 'Hacked']);
+});
+
+test('settings seeder defaults do not overwrite admin changes', function () {
+    \App\Models\Setting::seedDefaults(\App\Support\ShopSettings::defaults());
+    \App\Support\ShopSettings::update(['shop_name' => 'My Custom Shop']);
+
+    \App\Models\Setting::seedDefaults(\App\Support\ShopSettings::defaults());
+
+    expect(\App\Support\ShopSettings::get('shop_name'))->toBe('My Custom Shop');
+});
+
+test('product page renders SEO meta, open graph and JSON-LD', function () {
+    $product = kzProduct([
+        'meta_title' => 'Best Wooden Blocks for Toddlers',
+        'meta_description' => 'Safe wooden building blocks for toddlers, delivered anywhere in Bangladesh.',
+        'meta_keywords' => 'wooden blocks, toddler toy, educational',
+        'tags' => ['educational', 'toddler gift'],
+        'gallery' => ['https://example.com/blocks-2.jpg', 'https://example.com/blocks-3.jpg'],
+    ]);
+
+    $this->get(route('product.show', $product->slug))
+        ->assertOk()
+        ->assertSee('<title>Best Wooden Blocks for Toddlers | KidsZone</title>', false)
+        ->assertSee('name="description" content="Safe wooden building blocks for toddlers', false)
+        ->assertSee('name="keywords" content="wooden blocks, toddler toy, educational"', false)
+        ->assertSee('property="og:type" content="product"', false)
+        ->assertSee('property="og:title" content="Best Wooden Blocks for Toddlers | KidsZone"', false)
+        ->assertSee('product:price:currency" content="BDT"', false)
+        ->assertSee('rel="canonical"', false)
+        ->assertSee('application/ld+json', false)
+        ->assertSee('"@type":"Product"', false)
+        ->assertSee('educational')
+        ->assertSee('toddler gift');
+});
+
+test('admin product create saves SEO fields, tags and gallery URLs', function () {
+    $admin = kzAdmin();
+    $category = Category::create(['name' => 'Toys', 'slug' => 'toys-seo', 'is_active' => true]);
+
+    $this->actingAs($admin)->post(route('admin.products.store'), [
+        'name' => 'SEO Test Toy',
+        'category_id' => $category->id,
+        'price' => 999,
+        'stock' => 5,
+        'is_active' => 1,
+        'meta_title' => 'SEO Test Toy - Best Price',
+        'meta_description' => 'A great test toy for kids.',
+        'meta_keywords' => 'test toy, kids',
+        'tags' => 'educational, gift, Educational,  toddler ',
+        'gallery_urls' => "https://example.com/toy-2.jpg\nhttps://example.com/toy-3.jpg\nnot-a-url",
+    ])->assertRedirect(route('admin.products.index'));
+
+    $product = Product::where('name', 'SEO Test Toy')->firstOrFail();
+    expect($product->meta_title)->toBe('SEO Test Toy - Best Price')
+        ->and($product->meta_description)->toBe('A great test toy for kids.')
+        ->and($product->tags)->toBe(['educational', 'gift', 'toddler'])
+        ->and($product->gallery)->toBe(['https://example.com/toy-2.jpg', 'https://example.com/toy-3.jpg']);
+
+    // Shop search matches tags
+    $this->get('/shop?search=toddler')->assertOk()->assertSee('SEO Test Toy');
+});
+
+test('product page renders gallery slider, zoom and lightbox markup', function () {
+    $product = kzProduct([
+        'image' => 'https://example.com/main.jpg',
+        'gallery' => ['https://example.com/extra-1.jpg', 'https://example.com/extra-2.jpg'],
+    ]);
+
+    $this->get(route('product.show', $product->slug))
+        ->assertOk()
+        ->assertSee('data-gallery', false)
+        ->assertSee('data-gallery-slide', false)
+        ->assertSee('data-gallery-thumb', false)
+        ->assertSee('data-gallery-counter', false)
+        ->assertSee('1 / 3')
+        ->assertSee('data-lightbox', false)
+        ->assertSee('data-lightbox-zoom-in', false)
+        ->assertSee('Hover to zoom, click to enlarge')
+        ->assertSee('https://example.com/extra-2.jpg', false);
+});

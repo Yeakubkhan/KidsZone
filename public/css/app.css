@@ -431,3 +431,62 @@ table.table{width:100%;border-collapse:collapse;min-width:640px}
   .kv{grid-template-columns:1fr;gap:2px}
   .kv dd{margin-bottom:8px}
 }
+
+/* Settings + logo */
+.logo-img{height:44px;width:auto;max-width:170px;object-fit:contain}
+.settings-card{margin-bottom:22px}
+.settings-title{margin:0 0 18px;font-size:18px}
+.settings-title i{color:var(--orange)}
+.seo-box{border:1.5px dashed #fed7aa;background:#fffaf5;border-radius:16px;padding:20px;margin:6px 0 20px}
+.char-count{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.gallery-admin-grid{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.gallery-admin-item{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;cursor:pointer}
+.gallery-admin-item img{width:110px;height:90px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+
+/* Product gallery slider + zoom */
+.product-gallery-wrap{min-width:0}
+.gallery-stage{position:relative;overflow:hidden;cursor:zoom-in}
+.product-gallery .gallery-slide{width:100%;aspect-ratio:1.05;object-fit:cover;display:none;transition:transform .25s ease}
+.product-gallery .gallery-slide.active{display:block}
+.gallery-stage.zooming .gallery-slide.active{transform:scale(2)}
+.gallery-zoom-hint{position:absolute;left:14px;bottom:14px;background:rgba(10,42,77,.72);color:#fff;
+  font-size:12px;font-weight:600;border-radius:999px;padding:6px 12px;pointer-events:none}
+.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;
+  border:0;background:#fff;color:var(--navy);box-shadow:var(--shadow);cursor:pointer;z-index:3;
+  display:flex;align-items:center;justify-content:center;transition:.2s}
+.gallery-arrow:hover{background:var(--orange);color:#fff}
+.gallery-prev{left:14px} .gallery-next{right:14px}
+.gallery-counter{position:absolute;right:14px;bottom:14px;background:rgba(10,42,77,.72);color:#fff;
+  font-size:12px;font-weight:700;border-radius:999px;padding:5px 11px;z-index:3}
+.product-gallery .discount-badge{position:absolute;z-index:3}
+.gallery-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.gallery-thumb{flex:0 0 auto;width:84px;height:72px;padding:0;border:2px solid var(--line);border-radius:12px;
+  overflow:hidden;background:#f6f8fb;cursor:pointer;transition:.2s}
+.gallery-thumb img{width:100%;height:100%;object-fit:cover}
+.gallery-thumb:hover{border-color:#fdba74}
+.gallery-thumb.active{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+.tag-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 4px;font-size:13.5px;font-weight:600}
+.tag-chip{background:#fff1e6;color:var(--orange);border-radius:999px;padding:5px 13px;font-size:12.5px;transition:.2s}
+.tag-chip:hover{background:var(--orange);color:#fff}
+
+/* Lightbox */
+.lightbox{position:fixed;inset:0;background:rgba(4,18,36,.94);z-index:200;display:flex;align-items:center;justify-content:center}
+.lightbox[hidden]{display:none}
+.lightbox-stage{max-width:min(1100px,94vw);max-height:88vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lightbox-stage img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:14px;transition:transform .2s ease;cursor:zoom-in}
+.lightbox-stage img.zoomed{cursor:grab}
+.lightbox-btn{position:absolute;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);
+  color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;z-index:2;transition:.2s}
+.lightbox-btn:hover{background:var(--orange)}
+.lightbox-close{top:18px;right:18px}
+.lightbox-toolbar{position:absolute;top:18px;left:18px;display:flex;gap:10px;z-index:2}
+.lightbox-toolbar .lightbox-btn{position:static}
+.lightbox-prev{left:18px;top:50%;transform:translateY(-50%)}
+.lightbox-next{right:18px;top:50%;transform:translateY(-50%)}
+.lightbox-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:#fff;
+  background:rgba(255,255,255,.14);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700}
+@media (max-width:560px){
+  .gallery-thumb{width:68px;height:58px}
+  .gallery-zoom-hint{display:none}
+  .lightbox-prev{left:8px} .lightbox-next{right:8px}
+}

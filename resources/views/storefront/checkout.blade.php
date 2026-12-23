@@ -67,11 +67,11 @@
                         </label>
                         <label class="payment-option">
                             <input type="radio" name="payment_method" value="bkash" @checked(old('payment_method') === 'bkash')>
-                            <span><b>bKash</b><small>Send money to 01700-000000, then enter the Transaction ID below.</small></span>
+                            <span><b>bKash</b><small>Send money to {{ \App\Support\ShopSettings::get('bkash_number') }}, then enter the Transaction ID below.</small></span>
                         </label>
                         <label class="payment-option">
                             <input type="radio" name="payment_method" value="nagad" @checked(old('payment_method') === 'nagad')>
-                            <span><b>Nagad</b><small>Send money to 01700-000000, then enter the Transaction ID below.</small></span>
+                            <span><b>Nagad</b><small>Send money to {{ \App\Support\ShopSettings::get('nagad_number') }}, then enter the Transaction ID below.</small></span>
                         </label>
                     </div>
                     <div class="form-group" id="trxWrap" style="margin-top:16px;{{ old('payment_method') && old('payment_method') !== 'cod' ? '' : 'display:none' }}">
