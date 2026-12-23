@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @php
     $shopName = \App\Support\ShopSettings::get('shop_name');
-    $seoTitle = $product->seo_title.' | '.$shopName;
+    $seoTitle = stripos($product->seo_title, $shopName) !== false ? $product->seo_title : $product->seo_title.' - '.$shopName;
     $seoDescription = $product->seo_description;
     $canonical = route('product.show', $product->slug);
     $ogImage = str_starts_with($product->image_url, 'http') ? $product->image_url : url($product->image_url);

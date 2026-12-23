@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Order placed')
+@section('title', 'Order Placed')
 
 @section('content')
 <div class="container" style="max-width:760px">

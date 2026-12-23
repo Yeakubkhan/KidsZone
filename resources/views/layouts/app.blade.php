@@ -4,8 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @php $shopName = \App\Support\ShopSettings::get('shop_name'); $shopTagline = \App\Support\ShopSettings::get('shop_tagline'); @endphp
-    <title>@hasSection('full_title')@yield('full_title')@else@yield('title', $shopName) - {{ $shopName }} | {{ $shopTagline }}@endif</title>
+    @php
+        $shopName = \App\Support\ShopSettings::get('shop_name') ?: 'KidsZone';
+        $shopTagline = \App\Support\ShopSettings::get('shop_tagline');
+        $defaultTitle = $shopTagline ? $shopName.' | '.$shopTagline : $shopName;
+    @endphp
+    <title>@hasSection('full_title')@yield('full_title')@elseif($__env->hasSection('title'))@yield('title') - {{ $shopName }}@else{{ $defaultTitle }}@endif</title>
+    <link rel="icon" href="{{ asset('favion.ico') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset('favion.ico') }}" type="image/x-icon">
+    <link rel="apple-touch-icon" href="{{ asset('favion.ico') }}">
     <meta name="description" content="@yield('meta_description', $shopName.' - toys, baby care, kids fashion, shoes, school essentials and books delivered anywhere in Bangladesh.')">
     @stack('meta')
     <link rel="preconnect" href="https://fonts.googleapis.com">

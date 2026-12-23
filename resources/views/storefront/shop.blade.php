@@ -1,5 +1,13 @@
 @extends('layouts.app')
-@section('title', 'Shop')
+@php
+    $shopPageTitle = 'Shop';
+    if (request()->filled('search')) {
+        $shopPageTitle = 'Search: '.request('search');
+    } elseif (request()->filled('category')) {
+        $shopPageTitle = optional($categories->firstWhere('slug', request('category')))->name ?? 'Shop';
+    }
+@endphp
+@section('title', $shopPageTitle)
 
 @section('content')
 <div class="container">

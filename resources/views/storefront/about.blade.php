@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'About us')
+@section('title', 'About Us')
 @section('content')
 <div class="container">
     <div class="page-head"><span class="eyebrow">About KidsZone</span>

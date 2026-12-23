@@ -349,11 +349,11 @@ test('product page renders SEO meta, open graph and JSON-LD', function () {
 
     $this->get(route('product.show', $product->slug))
         ->assertOk()
-        ->assertSee('<title>Best Wooden Blocks for Toddlers | KidsZone</title>', false)
+        ->assertSee('<title>Best Wooden Blocks for Toddlers - KidsZone</title>', false)
         ->assertSee('name="description" content="Safe wooden building blocks for toddlers', false)
         ->assertSee('name="keywords" content="wooden blocks, toddler toy, educational"', false)
         ->assertSee('property="og:type" content="product"', false)
-        ->assertSee('property="og:title" content="Best Wooden Blocks for Toddlers | KidsZone"', false)
+        ->assertSee('property="og:title" content="Best Wooden Blocks for Toddlers - KidsZone"', false)
         ->assertSee('product:price:currency" content="BDT"', false)
         ->assertSee('rel="canonical"', false)
         ->assertSee('application/ld+json', false)
@@ -595,4 +595,53 @@ test('admin can refund a paid bKash order', function () {
     $order->refresh();
     expect($order->payment_status)->toBe('refunded')
         ->and($order->gateway_status)->toBe('refunded');
+});
+
+
+test('page titles follow clean pattern and favicon is linked', function () {
+    $category = Category::create(['name' => 'Toys & Games', 'slug' => 'toys-games', 'is_active' => true]);
+    kzProduct(['category_id' => $category->id]);
+
+    // Home: Shop | Tagline (no redundant "Home -")
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('<title>KidsZone | Happy Kids, Happy Shopping</title>', false)
+        ->assertSee('rel="icon"', false)
+        ->assertSee('favion.ico', false)
+        ->assertSee('rel="apple-touch-icon"', false);
+
+    // Shop: plain, category and search variants
+    $this->get(route('shop'))
+        ->assertOk()
+        ->assertSee('<title>Shop - KidsZone</title>', false);
+    $this->get(route('shop', ['category' => 'toys-games']))
+        ->assertOk()
+        ->assertSee('<title>Toys &amp; Games - KidsZone</title>', false);
+    $this->get(route('shop', ['search' => 'blocks']))
+        ->assertOk()
+        ->assertSee('<title>Search: blocks - KidsZone</title>', false);
+    // Search term is escaped in the title
+    $this->get(route('shop', ['search' => '<script>alert(1)</script>']))
+        ->assertOk()
+        ->assertDontSee('<title>Search: <script>', false);
+
+    // Regular page: Page - Shop (no tagline suffix)
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('<title>Login - KidsZone</title>', false);
+
+    // Admin: Page | Shop Admin + favicon
+    $this->actingAs(kzAdmin())->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('<title>Dashboard | KidsZone Admin</title>', false)
+        ->assertSee('favion.ico', false);
+});
+
+test('product title does not duplicate shop name from meta title', function () {
+    $product = kzProduct(['meta_title' => 'Wooden Blocks - KidsZone Official']);
+
+    $this->get(route('product.show', $product->slug))
+        ->assertOk()
+        ->assertSee('<title>Wooden Blocks - KidsZone Official</title>', false)
+        ->assertDontSee('KidsZone Official - KidsZone</title>', false);
 });

@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Newsletter subscribers')
+@section('title', 'Newsletter Subscribers')
 @section('panel')
     <div class="panel-head"><h1>Newsletter subscribers</h1></div>
     <div class="table-wrap"><table class="table">

@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', $product->exists ? 'Edit product' : 'Add product')
+@section('title', $product->exists ? 'Edit Product' : 'Add Product')
 @section('panel')
     <div class="panel-head"><h1>{{ $product->exists ? 'Edit product' : 'Add product' }}</h1>
         <a href="{{ route('admin.products.index') }}" class="btn btn-outline btn-sm">Back to products</a></div>

@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', $coupon->exists ? 'Edit coupon' : 'Add coupon')
+@section('title', $coupon->exists ? 'Edit Coupon' : 'Add Coupon')
 @section('panel')
     <div class="panel-head"><h1>{{ $coupon->exists ? 'Edit coupon' : 'Add coupon' }}</h1>
         <a href="{{ route('admin.coupons.index') }}" class="btn btn-outline btn-sm">Back to coupons</a></div>

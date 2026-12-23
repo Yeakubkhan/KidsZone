@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', $category->exists ? 'Edit category' : 'Add category')
+@section('title', $category->exists ? 'Edit Category' : 'Add Category')
 @section('panel')
     <div class="panel-head"><h1>{{ $category->exists ? 'Edit category' : 'Add category' }}</h1>
         <a href="{{ route('admin.categories.index') }}" class="btn btn-outline btn-sm">Back to categories</a></div>
