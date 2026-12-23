@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\BkashException;
+use App\Services\BkashService;
 use App\Support\OrderPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +51,27 @@ class OrderController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="delivery-slip-'.$order->order_number.'.pdf"',
         ]);
+    }
+
+    public function bkashRefund(Order $order, BkashService $bkash)
+    {
+        if (! $order->isBkashGateway() || $order->payment_status !== 'paid'
+            || ! $order->gateway_payment_id || ! $order->gateway_trx_id) {
+            return back()->with('error', 'Only a paid bKash online payment can be refunded.');
+        }
+
+        try {
+            $bkash->refund($order);
+        } catch (BkashException $e) {
+            return back()->with('error', 'bKash refund failed: '.$e->getMessage());
+        }
+
+        $order->update([
+            'payment_status' => 'refunded',
+            'gateway_status' => 'refunded',
+        ]);
+
+        return back()->with('success', 'bKash payment for order '.$order->order_number.' has been refunded.');
     }
 
     public function updateStatus(Request $request, Order $order)

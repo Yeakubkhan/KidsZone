@@ -407,3 +407,192 @@ test('product page renders gallery slider, zoom and lightbox markup', function (
         ->assertSee('Hover to zoom, click to enlarge')
         ->assertSee('https://example.com/extra-2.jpg', false);
 });
+
+/*
+|--------------------------------------------------------------------------
+| bKash Tokenized Checkout gateway (demo/sandbox)
+|--------------------------------------------------------------------------
+*/
+
+use Illuminate\Support\Facades\Http;
+
+function kzBkashFake(array $execute = []): void
+{
+    Http::fake([
+        '*/tokenized/checkout/token/grant' => Http::response([
+            'id_token' => 'test-id-token',
+            'expires_in' => 3600,
+            'statusCode' => '0000',
+        ]),
+        '*/tokenized/checkout/create' => Http::response([
+            'paymentID' => 'PAY-TEST-123',
+            'bkashURL' => 'https://checkout.sandbox.bka.sh/pay/PAY-TEST-123',
+            'statusCode' => '0000',
+        ]),
+        '*/tokenized/checkout/execute' => Http::response(array_merge([
+            'paymentID' => 'PAY-TEST-123',
+            'trxID' => 'TRX-TEST-999',
+            'transactionStatus' => 'Completed',
+            'amount' => '1310.00',
+            'currency' => 'BDT',
+            'merchantInvoiceNumber' => 'KZ-BKASH-TEST',
+            'statusCode' => '0000',
+        ], $execute)),
+        '*/tokenized/checkout/payment/status' => Http::response(array_merge([
+            'paymentID' => 'PAY-TEST-123',
+            'trxID' => 'TRX-TEST-999',
+            'transactionStatus' => 'Completed',
+            'amount' => '1310.00',
+            'currency' => 'BDT',
+            'merchantInvoiceNumber' => 'KZ-BKASH-TEST',
+            'statusCode' => '0000',
+        ], $execute)),
+        '*/tokenized/checkout/payment/refund' => Http::response([
+            'transactionStatus' => 'Completed',
+            'statusCode' => '0000',
+        ]),
+    ]);
+}
+
+function kzBkashOrder(User $user, array $attributes = []): Order
+{
+    return Order::create(array_merge([
+        'order_number' => 'KZ-BKASH-TEST',
+        'user_id' => $user->id,
+        'customer_name' => $user->name,
+        'phone' => '01770618575',
+        'email' => $user->email,
+        'address' => 'House 1, Road 2',
+        'city' => 'Dhaka',
+        'subtotal' => 1250,
+        'discount' => 0,
+        'delivery_charge' => 60,
+        'total' => 1310,
+        'payment_method' => 'bkash_gateway',
+        'payment_status' => 'unpaid',
+        'gateway_payment_id' => 'PAY-TEST-123',
+        'gateway_status' => 'created',
+        'status' => 'pending',
+    ], $attributes));
+}
+
+test('checkout with bKash gateway redirects to bKash and stores payment id', function () {
+    kzBkashFake();
+    $customer = kzCustomer();
+    $product = kzProduct();
+
+    $this->actingAs($customer)->post(route('cart.add', $product));
+    $this->actingAs($customer)->post(route('checkout.store'), [
+        'customer_name' => $customer->name,
+        'phone' => '01770618575',
+        'address' => 'House 1, Road 2',
+        'city' => 'Dhaka',
+        'area_type' => 'inside_dhaka',
+        'payment_method' => 'bkash_gateway',
+    ])->assertRedirect('https://checkout.sandbox.bka.sh/pay/PAY-TEST-123');
+
+    $order = Order::latest('id')->firstOrFail();
+    expect($order->payment_method)->toBe('bkash_gateway')
+        ->and($order->payment_status)->toBe('unpaid')
+        ->and($order->gateway_payment_id)->toBe('PAY-TEST-123')
+        ->and($order->gateway_status)->toBe('created');
+});
+
+test('bKash callback success verifies and marks order paid and confirmed', function () {
+    kzBkashFake();
+    $customer = kzCustomer();
+    $order = kzBkashOrder($customer);
+
+    $this->actingAs($customer)
+        ->get(route('bkash.callback', ['paymentID' => 'PAY-TEST-123', 'status' => 'success']))
+        ->assertRedirect(route('account.orders.show', $order));
+
+    $order->refresh();
+    expect($order->payment_status)->toBe('paid')
+        ->and($order->status)->toBe('confirmed')
+        ->and($order->gateway_trx_id)->toBe('TRX-TEST-999')
+        ->and($order->transaction_id)->toBe('TRX-TEST-999')
+        ->and($order->gateway_status)->toBe('completed')
+        ->and($order->paid_at)->not->toBeNull();
+});
+
+test('bKash callback with amount mismatch does not mark order paid', function () {
+    kzBkashFake(['amount' => '10.00']);
+    $customer = kzCustomer();
+    $order = kzBkashOrder($customer);
+
+    $this->actingAs($customer)
+        ->get(route('bkash.callback', ['paymentID' => 'PAY-TEST-123', 'status' => 'success']))
+        ->assertRedirect(route('account.orders.show', $order));
+
+    $order->refresh();
+    expect($order->payment_status)->toBe('unpaid')
+        ->and($order->gateway_status)->toBe('verification_failed');
+});
+
+test('bKash callback cancel keeps order unpaid with pay again available', function () {
+    kzBkashFake();
+    $customer = kzCustomer();
+    $order = kzBkashOrder($customer);
+
+    $this->actingAs($customer)
+        ->get(route('bkash.callback', ['paymentID' => 'PAY-TEST-123', 'status' => 'cancel']))
+        ->assertRedirect(route('account.orders.show', $order));
+
+    $order->refresh();
+    expect($order->payment_status)->toBe('unpaid')
+        ->and($order->gateway_status)->toBe('cancelled')
+        ->and($order->canPayWithBkash())->toBeTrue();
+});
+
+test('customer cannot pay another customers order with bKash', function () {
+    kzBkashFake();
+    $owner = kzCustomer();
+    $other = kzCustomer();
+    $order = kzBkashOrder($owner);
+
+    $this->actingAs($other)
+        ->post(route('account.orders.pay-bkash', $order))
+        ->assertForbidden();
+});
+
+test('disabled bKash gateway is hidden at checkout and rejected on submit', function () {
+    \App\Support\ShopSettings::update(['bkash_enabled' => '0']);
+    $customer = kzCustomer();
+    $product = kzProduct();
+
+    $this->actingAs($customer)->post(route('cart.add', $product));
+    $this->actingAs($customer)->get(route('checkout.index'))
+        ->assertOk()
+        ->assertDontSee('bKash Online Payment');
+
+    $this->actingAs($customer)->post(route('checkout.store'), [
+        'customer_name' => $customer->name,
+        'phone' => '01770618575',
+        'address' => 'House 1, Road 2',
+        'city' => 'Dhaka',
+        'area_type' => 'inside_dhaka',
+        'payment_method' => 'bkash_gateway',
+    ])->assertSessionHasErrors('payment_method');
+});
+
+test('admin can refund a paid bKash order', function () {
+    kzBkashFake();
+    $admin = kzAdmin();
+    $customer = kzCustomer();
+    $order = kzBkashOrder($customer, [
+        'payment_status' => 'paid',
+        'gateway_trx_id' => 'TRX-TEST-999',
+        'gateway_status' => 'completed',
+        'paid_at' => now(),
+        'status' => 'confirmed',
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.orders.bkash-refund', $order))
+        ->assertRedirect();
+
+    $order->refresh();
+    expect($order->payment_status)->toBe('refunded')
+        ->and($order->gateway_status)->toBe('refunded');
+});

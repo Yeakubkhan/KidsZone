@@ -117,12 +117,12 @@ document.addEventListener('DOMContentLoaded', function () {
         update();
     }
 
-    // Payment method: show transaction field for bKash/Nagad
+    // Payment method: show transaction field for manual bKash/Nagad only
     var trxWrap = document.getElementById('trxWrap');
     if (trxWrap) {
         document.querySelectorAll('input[name="payment_method"]').forEach(function (radio) {
             radio.addEventListener('change', function () {
-                trxWrap.style.display = radio.value === 'cod' ? 'none' : 'block';
+                trxWrap.style.display = (radio.value === 'bkash' || radio.value === 'nagad') ? 'block' : 'none';
             });
         });
     }

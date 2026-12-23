@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BkashController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\StorefrontController;
@@ -25,6 +26,10 @@ Route::get('/track-order', [StorefrontController::class, 'track'])->name('track'
 Route::get('/terms', [StorefrontController::class, 'terms'])->name('terms');
 Route::get('/privacy', [StorefrontController::class, 'privacy'])->name('privacy');
 Route::post('/newsletter', [StorefrontController::class, 'newsletter'])->name('newsletter.store');
+
+// bKash gateway callback (bKash redirects the customer's browser here;
+// payment is verified server-side, so no auth is required on this route)
+Route::get('/bkash/callback', [BkashController::class, 'callback'])->name('bkash.callback');
 
 // Cart (guest + customer)
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -59,6 +64,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{order}', [AccountController::class, 'orderShow'])->name('orders.show');
         Route::post('/orders/{order}/cancel', [AccountController::class, 'cancelOrder'])->name('orders.cancel');
         Route::get('/orders/{order}/invoice', [AccountController::class, 'invoice'])->name('orders.invoice');
+        Route::post('/orders/{order}/pay-bkash', [BkashController::class, 'pay'])->name('orders.pay-bkash');
         Route::get('/wishlist', [AccountController::class, 'wishlist'])->name('wishlist');
         Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
         Route::post('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
@@ -76,6 +82,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
     Route::get('/orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
     Route::get('/orders/{order}/delivery-slip', [AdminOrderController::class, 'deliverySlip'])->name('orders.delivery-slip');
+    Route::post('/orders/{order}/bkash-refund', [AdminOrderController::class, 'bkashRefund'])->name('orders.bkash-refund');
     Route::get('/customers', [AdminMiscController::class, 'customers'])->name('customers');
     Route::get('/reviews', [AdminMiscController::class, 'reviews'])->name('reviews');
     Route::delete('/reviews/{review}', [AdminMiscController::class, 'destroyReview'])->name('reviews.destroy');

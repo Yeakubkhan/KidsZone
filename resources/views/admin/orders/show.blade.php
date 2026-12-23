@@ -63,9 +63,22 @@
                 <dt>Payment</dt><dd>{{ $order->payment_method_label }}
                     <span class="status status-{{ $order->payment_status }}">{{ $order->payment_status }}</span></dd>
                 @if($order->transaction_id)<dt>TrxID</dt><dd><b>{{ $order->transaction_id }}</b></dd>@endif
+                @if($order->gateway_payment_id)<dt>bKash Payment ID</dt><dd style="word-break:break-all">{{ $order->gateway_payment_id }}</dd>@endif
+                @if($order->gateway_trx_id)<dt>bKash TrxID</dt><dd><b>{{ $order->gateway_trx_id }}</b></dd>@endif
+                @if($order->gateway_status)<dt>Gateway status</dt><dd>{{ str_replace('_', ' ', $order->gateway_status) }}</dd>@endif
+                @if($order->paid_at)<dt>Paid at</dt><dd>{{ $order->paid_at->format('d M Y, h:i A') }}</dd>@endif
                 @if($order->notes)<dt>Notes</dt><dd>{{ $order->notes }}</dd>@endif
                 <dt>Placed</dt><dd>{{ $order->created_at->format('d M Y, h:i A') }}</dd>
             </dl>
+            @if($order->isBkashGateway() && $order->payment_status === 'paid' && $order->gateway_payment_id && $order->gateway_trx_id)
+                <form action="{{ route('admin.orders.bkash-refund', $order) }}" method="POST"
+                      data-confirm="Refund ৳{{ number_format((float) $order->total) }} to the customer's bKash account?" style="margin-top:16px">
+                    @csrf
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:#e11d48;border-color:#fda4af">
+                        <i class="fa-solid fa-rotate-left"></i> Refund via bKash
+                    </button>
+                </form>
+            @endif
         </div>
     </div>
 @endsection

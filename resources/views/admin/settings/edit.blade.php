@@ -149,6 +149,37 @@
             </div>
         </div>
 
+
+        {{-- bKash payment gateway --}}
+        <div class="card settings-card">
+            <h3 class="settings-title"><i class="fa-solid fa-mobile-screen"></i> bKash Payment Gateway</h3>
+            <p style="color:var(--muted);font-size:13.5px;margin-top:0">
+                Current mode: <b>{{ $bkash['mode'] }}</b> &middot;
+                Credentials: <b>{{ $bkash['configured'] ? ($bkash['using_demo_credentials'] ? 'Public sandbox demo credentials' : 'Configured in .env') : 'Not configured' }}</b>
+            </p>
+            <label class="checkbox-row" style="margin-bottom:10px">
+                <input type="hidden" name="bkash_enabled" value="0">
+                <input type="checkbox" name="bkash_enabled" value="1" @checked(old('bkash_enabled', $bkash['enabled']))>
+                Enable bKash Online Payment at checkout
+            </label>
+            <label class="checkbox-row" style="margin-bottom:10px">
+                <input type="hidden" name="bkash_sandbox" value="0">
+                <input type="checkbox" name="bkash_sandbox" value="1" @checked(old('bkash_sandbox', $bkash['sandbox']))>
+                Demo / Sandbox mode (test payments, no real money)
+            </label>
+            @if($bkash['sandbox'])
+                <p style="color:var(--muted);font-size:13.5px">
+                    Test checkout with wallet <b>01770618575</b>, OTP <b>123456</b>, PIN <b>12121</b>.
+                </p>
+            @endif
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:0">
+                For live payments you need a bKash Merchant account. Put the merchant credentials in
+                <code>.env</code> (<code>BKASH_APP_KEY</code>, <code>BKASH_APP_SECRET</code>,
+                <code>BKASH_USERNAME</code>, <code>BKASH_PASSWORD</code>), turn sandbox mode off,
+                and serve the site over HTTPS. Secrets are never stored in the database or shown here.
+            </p>
+        </div>
+
         <button class="btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save settings</button>
     </form>
 @endsection

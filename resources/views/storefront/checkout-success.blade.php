@@ -18,6 +18,12 @@
             @endif
             <div class="summary-row total"><span>Total ({{ $order->payment_method_label }})</span><span>৳{{ number_format((float) $order->total) }}</span></div>
         </div>
+        @if($order->canPayWithBkash() && $order->isBkashGateway())
+            <form action="{{ route('account.orders.pay-bkash', $order) }}" method="POST" style="margin-top:24px">
+                @csrf
+                <button type="submit" class="btn"><i class="fa-solid fa-mobile-screen"></i> Pay ৳{{ number_format((float) $order->total) }} with bKash</button>
+            </form>
+        @endif
         <div style="display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap">
             <a href="{{ route('track', ['order_number' => $order->order_number, 'phone' => $order->phone]) }}" class="btn">
                 <i class="fa-solid fa-box"></i> Track your order

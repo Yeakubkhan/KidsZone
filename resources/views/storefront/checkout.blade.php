@@ -6,7 +6,7 @@
     <div class="page-head">
         <span class="eyebrow">Checkout</span>
         <h1>Complete your order</h1>
-        <p>Cash on delivery available all over Bangladesh. bKash / Nagad: send payment first, then enter the Transaction ID.</p>
+        <p>Cash on delivery available all over Bangladesh. Pay online with bKash, or send money manually via bKash / Nagad and enter the Transaction ID.</p>
     </div>
 
     <form action="{{ route('checkout.store') }}" method="POST" style="margin-top:28px">
@@ -65,16 +65,24 @@
                             <input type="radio" name="payment_method" value="cod" @checked(old('payment_method', 'cod') === 'cod')>
                             <span><b>Cash on Delivery</b><small>Pay in cash when you receive your order.</small></span>
                         </label>
+                        @if($bkashAvailable ?? false)
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="bkash_gateway" @checked(old('payment_method') === 'bkash_gateway')>
+                            <span><b>bKash Online Payment</b>
+                                @if($bkashSandbox ?? false)<span class="status status-pending">Demo / Sandbox</span>@endif
+                                <small>Pay securely on the bKash page with your bKash PIN. You will be redirected to bKash after placing the order.</small></span>
+                        </label>
+                        @endif
                         <label class="payment-option">
                             <input type="radio" name="payment_method" value="bkash" @checked(old('payment_method') === 'bkash')>
-                            <span><b>bKash</b><small>Send money to {{ \App\Support\ShopSettings::get('bkash_number') }}, then enter the Transaction ID below.</small></span>
+                            <span><b>bKash Manual (Send Money)</b><small>Send money to {{ \App\Support\ShopSettings::get('bkash_number') }}, then enter the Transaction ID below.</small></span>
                         </label>
                         <label class="payment-option">
                             <input type="radio" name="payment_method" value="nagad" @checked(old('payment_method') === 'nagad')>
-                            <span><b>Nagad</b><small>Send money to {{ \App\Support\ShopSettings::get('nagad_number') }}, then enter the Transaction ID below.</small></span>
+                            <span><b>Nagad Manual (Send Money)</b><small>Send money to {{ \App\Support\ShopSettings::get('nagad_number') }}, then enter the Transaction ID below.</small></span>
                         </label>
                     </div>
-                    <div class="form-group" id="trxWrap" style="margin-top:16px;{{ old('payment_method') && old('payment_method') !== 'cod' ? '' : 'display:none' }}">
+                    <div class="form-group" id="trxWrap" style="margin-top:16px;{{ in_array(old('payment_method'), ['bkash', 'nagad']) ? '' : 'display:none' }}">
                         <label for="transaction_id">Transaction ID (TrxID) *</label>
                         <input class="form-control" id="transaction_id" name="transaction_id" value="{{ old('transaction_id') }}" placeholder="e.g. 9HX7K2LMNP">
                     </div>

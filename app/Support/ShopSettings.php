@@ -35,6 +35,11 @@ class ShopSettings
             'bkash_number' => '01700-000000',
             'nagad_number' => '01700-000000',
 
+            // bKash gateway toggles: '' = use config/bkash.php defaults
+            // (demo sandbox on). Admin -> Settings saves explicit '1'/'0'.
+            'bkash_enabled' => '',
+            'bkash_sandbox' => '',
+
             // Hero banner slides
             'hero_slide_1_badge' => 'New Arrival',
             'hero_slide_1_title' => 'Play, learn &',

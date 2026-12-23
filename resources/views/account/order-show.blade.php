@@ -15,6 +15,18 @@
             Public tracking link:
             <a href="{{ route('track', ['order_number' => $order->order_number, 'phone' => $order->phone]) }}" style="color:var(--orange);font-weight:600">track this order</a>
         </p>
+        @if($order->canPayWithBkash())
+            <form action="{{ route('account.orders.pay-bkash', $order) }}" method="POST" style="margin-bottom:12px">
+                @csrf
+                <button type="submit" class="btn">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                    {{ $order->isBkashGateway() ? 'Pay' : 'Pay online' }} ৳{{ number_format((float) $order->total) }} with bKash
+                </button>
+                @if($order->gateway_status)
+                    <small style="color:var(--muted);margin-left:8px">Last bKash attempt: {{ str_replace('_', ' ', $order->gateway_status) }}</small>
+                @endif
+            </form>
+        @endif
         @if($order->status === 'pending')
             <form action="{{ route('account.orders.cancel', $order) }}" method="POST" data-confirm="Cancel this order?">
                 @csrf
@@ -53,6 +65,7 @@
                 <dt>Payment</dt><dd>{{ $order->payment_method_label }}
                     <span class="status status-{{ $order->payment_status }}">{{ $order->payment_status }}</span></dd>
                 @if($order->transaction_id)<dt>TrxID</dt><dd>{{ $order->transaction_id }}</dd>@endif
+                @if($order->paid_at)<dt>Paid at</dt><dd>{{ $order->paid_at->format('d M Y, h:i A') }}</dd>@endif
                 @if($order->notes)<dt>Notes</dt><dd>{{ $order->notes }}</dd>@endif
             </dl>
         </div>

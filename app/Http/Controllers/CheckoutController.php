@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\BkashException;
+use App\Services\BkashService;
 use App\Support\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +14,10 @@ use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
+    public function __construct(private BkashService $bkash)
+    {
+    }
+
     public function index()
     {
         if (Cart::items()->isEmpty()) {
@@ -23,11 +29,18 @@ class CheckoutController extends Controller
             'subtotal' => Cart::subtotal(),
             'discount' => Cart::discount(),
             'coupon' => Cart::coupon(),
+            'bkashAvailable' => $this->bkash->isAvailable(),
+            'bkashSandbox' => $this->bkash->isSandbox(),
         ]);
     }
 
     public function store(Request $request)
     {
+        $paymentMethods = ['cod', 'bkash', 'nagad'];
+        if ($this->bkash->isAvailable()) {
+            array_splice($paymentMethods, 1, 0, ['bkash_gateway']);
+        }
+
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:30'],
@@ -37,7 +50,7 @@ class CheckoutController extends Controller
             'area' => ['nullable', 'string', 'max:100'],
             'area_type' => ['required', Rule::in(['inside_dhaka', 'outside_dhaka'])],
             'notes' => ['nullable', 'string', 'max:1000'],
-            'payment_method' => ['required', Rule::in(['cod', 'bkash', 'nagad'])],
+            'payment_method' => ['required', Rule::in($paymentMethods)],
             'transaction_id' => ['required_if:payment_method,bkash,nagad', 'nullable', 'string', 'max:100'],
         ]);
 
@@ -120,6 +133,25 @@ class CheckoutController extends Controller
         }
 
         Cart::clear();
+
+        if ($order->payment_method === 'bkash_gateway') {
+            try {
+                $payment = $this->bkash->createPayment($order);
+            } catch (BkashException $e) {
+                $order->update(['gateway_status' => 'create_failed']);
+
+                return redirect()->route('account.orders.show', $order)
+                    ->with('error', 'Your order '.$order->order_number.' is placed, but bKash payment could not be started: '
+                        .$e->getMessage().' Use the Pay with bKash button to try again.');
+            }
+
+            $order->update([
+                'gateway_payment_id' => $payment['paymentID'],
+                'gateway_status' => 'created',
+            ]);
+
+            return redirect()->away($payment['bkashURL']);
+        }
 
         return redirect()->route('checkout.success', $order->order_number);
     }

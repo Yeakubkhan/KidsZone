@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\BkashService;
 use App\Support\ShopSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -33,9 +34,18 @@ class SettingsController extends Controller
         'promo_image',
     ];
 
-    public function edit()
+    public function edit(BkashService $bkash)
     {
-        return view('admin.settings.edit', ['settings' => ShopSettings::all()]);
+        return view('admin.settings.edit', [
+            'settings' => ShopSettings::all(),
+            'bkash' => [
+                'enabled' => $bkash->isEnabled(),
+                'sandbox' => $bkash->isSandbox(),
+                'configured' => $bkash->isConfigured(),
+                'using_demo_credentials' => $bkash->usingDemoCredentials(),
+                'mode' => $bkash->modeLabel(),
+            ],
+        ]);
     }
 
     public function update(Request $request)
@@ -58,6 +68,8 @@ class SettingsController extends Controller
             $rules["{$key}_url"] = ['nullable', 'url', 'max:1000'];
         }
         $rules['remove_logo'] = ['nullable', 'boolean'];
+        $rules['bkash_enabled'] = ['nullable', 'boolean'];
+        $rules['bkash_sandbox'] = ['nullable', 'boolean'];
 
         $data = $request->validate($rules);
 
@@ -65,7 +77,8 @@ class SettingsController extends Controller
         foreach (array_keys($rules) as $key) {
             $isImageInput = collect(self::IMAGE_FIELDS)
                 ->contains(fn ($imageKey) => $key === "{$imageKey}_file" || $key === "{$imageKey}_url");
-            if ($isImageInput || $key === 'remove_logo') {
+            if ($isImageInput || $key === 'remove_logo'
+                || $key === 'bkash_enabled' || $key === 'bkash_sandbox') {
                 continue;
             }
             $value = $data[$key] ?? '';
@@ -90,6 +103,10 @@ class SettingsController extends Controller
             $this->deleteLocalImage(ShopSettings::get('shop_logo'));
             $values['shop_logo'] = '';
         }
+
+        // bKash gateway toggles (checkbox + hidden 0 field)
+        $values['bkash_enabled'] = $request->boolean('bkash_enabled') ? '1' : '0';
+        $values['bkash_sandbox'] = $request->boolean('bkash_sandbox') ? '1' : '0';
 
         ShopSettings::update($values);
 
