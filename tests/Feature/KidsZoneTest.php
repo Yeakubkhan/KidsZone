@@ -598,7 +598,7 @@ test('admin can refund a paid bKash order', function () {
 });
 
 
-test('page titles follow clean pattern and favicon is linked', function () {
+test('page titles follow clean pattern', function () {
     $category = Category::create(['name' => 'Toys & Games', 'slug' => 'toys-games', 'is_active' => true]);
     kzProduct(['category_id' => $category->id]);
 
@@ -606,9 +606,7 @@ test('page titles follow clean pattern and favicon is linked', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('<title>KidsZone | Happy Kids, Happy Shopping</title>', false)
-        ->assertSee('rel="icon"', false)
-        ->assertSee('favion.ico', false)
-        ->assertSee('rel="apple-touch-icon"', false);
+        ->assertDontSee('Home - KidsZone', false);
 
     // Shop: plain, category and search variants
     $this->get(route('shop'))
@@ -630,11 +628,10 @@ test('page titles follow clean pattern and favicon is linked', function () {
         ->assertOk()
         ->assertSee('<title>Login - KidsZone</title>', false);
 
-    // Admin: Page | Shop Admin + favicon
+    // Admin: Page | Shop Admin
     $this->actingAs(kzAdmin())->get(route('admin.dashboard'))
         ->assertOk()
-        ->assertSee('<title>Dashboard | KidsZone Admin</title>', false)
-        ->assertSee('favion.ico', false);
+        ->assertSee('<title>Dashboard | KidsZone Admin</title>', false);
 });
 
 test('product title does not duplicate shop name from meta title', function () {

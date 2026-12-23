@@ -10,9 +10,6 @@
         $defaultTitle = $shopTagline ? $shopName.' | '.$shopTagline : $shopName;
     @endphp
     <title>@hasSection('full_title')@yield('full_title')@elseif($__env->hasSection('title'))@yield('title') - {{ $shopName }}@else{{ $defaultTitle }}@endif</title>
-    <link rel="icon" href="{{ asset('favion.ico') }}" type="image/x-icon">
-    <link rel="shortcut icon" href="{{ asset('favion.ico') }}" type="image/x-icon">
-    <link rel="apple-touch-icon" href="{{ asset('favion.ico') }}">
     <meta name="description" content="@yield('meta_description', $shopName.' - toys, baby care, kids fashion, shoes, school essentials and books delivered anywhere in Bangladesh.')">
     @stack('meta')
     <link rel="preconnect" href="https://fonts.googleapis.com">
