@@ -1,58 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KidsZone
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A complete, production-ready kids e-commerce web application built with **Laravel 13** and **MySQL**.
+Storefront design follows a navy/orange e-commerce reference layout (hero slider, category cards,
+best-seller product cards, promo banner, navy footer), fully responsive for mobile, tablet and desktop.
+Prices are in **BDT (৳)** and the application timezone is **Asia/Dhaka**.
 
-## About Laravel
+No Vite/npm build is required to run the site — CSS and JavaScript are plain files in
+`public/css` and `public/js`, with Font Awesome and Google Fonts loaded from CDN.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Storefront
+- Home page with 3-slide hero slider, category cards, best sellers, promo banner, trust badges, new arrivals
+- Shop page with category filter, search, age-group filter, price range, sorting and pagination
+- Product detail with rating/reviews, stock status, quantity selector, related products, review submission
+- Session cart (guest + logged in), coupon codes, delivery charge logic
+  (inside Dhaka ৳60, outside Dhaka ৳120, free on orders of ৳2,000+ after discount)
+- Checkout (login required) with Cash on Delivery, bKash and Nagad (manual payment with Transaction ID)
+- Public order tracking by order number + phone, with status timeline
+- Wishlist (database backed), About, Contact (messages saved to database), Terms, Privacy
+- Newsletter subscription (saved to database)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Customer panel (`/account`)
+- Dashboard with order/wishlist stats and recent orders
+- My orders, order detail with tracking timeline, cancel pending order (stock is restored)
+- Wishlist, profile editing and password change
 
-## Learning Laravel
+### Admin panel (`/admin`, role based)
+- Dashboard: delivered revenue, orders, products, customers, 7-day sales chart,
+  orders by status, low-stock products, recent orders
+- Products: create/edit/delete, image upload or image URL, category, price/compare price,
+  stock, SKU, brand, age group, featured/active toggles, search + category filter
+- Categories: create/edit/delete (a category with products cannot be deleted), image upload or URL
+- Orders: status filter, search by order number/phone/name, order detail,
+  update order status + payment status (cancelling restores stock once)
+- Customers list, reviews moderation, coupons CRUD, contact messages, newsletter subscribers
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Roles
+- `admin` — full admin panel access
+- `customer` — customer panel only; cannot access `/admin` (403)
+- Public registration always creates a `customer`. Admin accounts are created by the seeder
+  (or by changing a user's `role` column to `admin` in the database).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Demo accounts (created by the seeder)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Role     | Email                  | Password   |
+|----------|------------------------|------------|
+| Admin    | `admin@kidszone.test`    | `password` |
+| Customer | `customer@kidszone.test` | `password` |
 
-## Agentic Development
+Demo data also includes 7 categories, 18 kids products with reviews, coupons
+**`KIDS10`** (10% off, min order ৳500, max discount ৳500) and **`WELCOME100`** (৳100 off over ৳1,000),
+and two demo orders for the demo customer (`KZ-DEMO-1001` delivered, `KZ-DEMO-1002` shipped)
+so order tracking and both panels look alive immediately.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+> Change the demo passwords before using this on a public server.
+
+## Local setup (XAMPP on Windows)
+
+Prerequisites: XAMPP (Apache + MySQL running), PHP 8.3+, Composer, Git.
+The MySQL database **`kidszone`** should already exist (create it in phpMyAdmin if not).
 
 ```bash
-composer require laravel/boost --dev
+# 1. Get the latest code (project already open in VS Code)
+git pull
 
-php artisan boost:install
+# 2. Install PHP dependencies (only if the vendor folder is missing)
+composer install
+
+# 3. Environment file (only if .env does not exist yet)
+copy .env.example .env
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+In `.env`, make sure the database settings match your XAMPP MySQL:
 
-## Contributing
+```env
+APP_NAME=KidsZone
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kidszone
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# 4. App key (only if APP_KEY in .env is empty)
+php artisan key:generate
 
-## Code of Conduct
+# 5. Create tables and demo data (safe to re-run; seeders are idempotent)
+php artisan migrate --seed
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 6. Link uploaded images to the public folder (one time)
+php artisan storage:link
 
-## Security Vulnerabilities
+# 7. Run the site
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Then open <http://127.0.0.1:8000>.
 
-## License
+**Alternative (XAMPP Apache):** create a virtual host (or point the document root) to the project's
+`public` folder — never to the project root — and open that URL instead of `php artisan serve`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Tests
+
+```bash
+php artisan test --filter=KidsZoneTest
+```
+
+Feature tests cover the home page, shop filtering, guest checkout redirect, role protection
+for `/admin`, admin product/category creation, checkout creating an order and decrementing stock,
+order tracking, and customers only seeing their own orders. Tests run on in-memory SQLite
+(configured in `phpunit.xml`), so they do not touch your MySQL database.
+
+## Notes
+
+- Payments: Cash on Delivery plus manual bKash/Nagad with Transaction ID verification by the admin.
+  No online payment gateway is integrated.
+- Product/category images can be uploaded (stored on the `public` disk, needs `storage:link`)
+  or set as a full image URL. Demo products use Unsplash image URLs.
+- Order numbers look like `KZ-20261223-AB12`. Order statuses:
+  `pending → confirmed → processing → shipped → delivered` (or `cancelled`).

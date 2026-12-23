@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+class OrderController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Order::with('user')->withCount('items');
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('search')) {
+            $term = '%'.$request->search.'%';
+            $query->where(fn ($q) => $q->where('order_number', 'like', $term)
+                ->orWhere('phone', 'like', $term)
+                ->orWhere('customer_name', 'like', $term));
+        }
+        $orders = $query->latest()->paginate(15)->withQueryString();
+
+        return view('admin.orders.index', compact('orders'));
+    }
+
+    public function show(Order $order)
+    {
+        $order->load(['user', 'items.product']);
+
+        return view('admin.orders.show', compact('order'));
+    }
+
+    public function updateStatus(Request $request, Order $order)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(Order::STATUSES)],
+            'payment_status' => ['required', Rule::in(['unpaid', 'paid', 'refunded'])],
+        ]);
+
+        DB::transaction(function () use ($order, $data) {
+            $order->load('items.product');
+            if ($data['status'] === 'cancelled' && $order->status !== 'cancelled' && ! $order->stock_restored) {
+                foreach ($order->items as $item) {
+                    if ($item->product) {
+                        $item->product->increment('stock', $item->quantity);
+                        $item->product->decrement('sold_count', min($item->quantity, $item->product->sold_count));
+                    }
+                }
+                $order->stock_restored = true;
+            }
+            $order->status = $data['status'];
+            $order->payment_status = $data['payment_status'];
+            if ($data['status'] === 'delivered' && ! $order->delivered_at) {
+                $order->delivered_at = now();
+                if ($order->payment_method === 'cod') {
+                    $order->payment_status = 'paid';
+                }
+            }
+            $order->save();
+        });
+
+        return back()->with('success', 'Order '.$order->order_number.' updated.');
+    }
+}
