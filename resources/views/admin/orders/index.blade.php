@@ -26,7 +26,11 @@
                 <td>{{ $order->payment_method_label }}<br>
                     <span class="status status-{{ $order->payment_status }}">{{ $order->payment_status }}</span></td>
                 <td><span class="status status-{{ $order->status }}">{{ $order->status_label }}</span></td>
-                <td><a class="btn btn-outline btn-sm" href="{{ route('admin.orders.show', $order) }}">Manage</a></td>
+                <td style="white-space:nowrap">
+                    <a class="btn btn-outline btn-sm" href="{{ route('admin.orders.show', $order) }}" title="Manage order"><i class="fa-solid fa-eye"></i> Manage</a>
+                    <a class="btn btn-outline btn-sm" href="{{ route('admin.orders.invoice', $order) }}" title="Download invoice PDF" aria-label="Download invoice for {{ $order->order_number }}"><i class="fa-solid fa-file-invoice"></i></a>
+                    <a class="btn btn-outline btn-sm" href="{{ route('admin.orders.delivery-slip', $order) }}" title="Download delivery slip PDF" aria-label="Download delivery slip for {{ $order->order_number }}"><i class="fa-solid fa-truck"></i></a>
+                </td>
             </tr>
         @empty
             <tr><td colspan="7" style="color:var(--muted)">No orders found.</td></tr>

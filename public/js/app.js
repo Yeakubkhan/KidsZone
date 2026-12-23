@@ -8,6 +8,47 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Categories dropdown (desktop): click/touch/keyboard toggle + hover support
+    document.querySelectorAll('[data-nav-dropdown]').forEach(function (dropdown) {
+        var toggle = dropdown.querySelector('[data-nav-dropdown-toggle]');
+        if (!toggle) return;
+        var hoverCapable = window.matchMedia('(hover: hover)').matches;
+        function setOpen(open) {
+            dropdown.classList.toggle('open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setOpen(!dropdown.classList.contains('open'));
+        });
+        if (hoverCapable) {
+            dropdown.addEventListener('mouseenter', function () { toggle.setAttribute('aria-expanded', 'true'); });
+            dropdown.addEventListener('mouseleave', function () {
+                if (!dropdown.classList.contains('open')) toggle.setAttribute('aria-expanded', 'false');
+            });
+        }
+        document.addEventListener('click', function (e) {
+            if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && dropdown.classList.contains('open')) {
+                setOpen(false);
+                toggle.focus();
+            }
+        });
+    });
+
+    // Categories submenu (mobile nav): collapsible, closed by default
+    document.querySelectorAll('[data-mobile-submenu-toggle]').forEach(function (toggle) {
+        var submenu = toggle.parentElement.querySelector('[data-mobile-submenu]');
+        if (!submenu) return;
+        toggle.addEventListener('click', function () {
+            var open = submenu.classList.toggle('open');
+            toggle.classList.toggle('open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    });
+
     // Hero slider
     var slides = document.querySelectorAll('.hero-slide');
     var dotsWrap = document.getElementById('heroDots');

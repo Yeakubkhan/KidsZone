@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Support\OrderPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -37,6 +38,16 @@ class AccountController extends Controller
         $order->load('items.product');
 
         return view('account.order-show', compact('order'));
+    }
+
+    public function invoice(Request $request, Order $order)
+    {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        return response(OrderPdf::invoice($order), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="invoice-'.$order->order_number.'.pdf"',
+        ]);
     }
 
     public function cancelOrder(Request $request, Order $order)

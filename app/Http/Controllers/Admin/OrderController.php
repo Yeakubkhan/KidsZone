@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Support\OrderPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -32,6 +33,22 @@ class OrderController extends Controller
         $order->load(['user', 'items.product']);
 
         return view('admin.orders.show', compact('order'));
+    }
+
+    public function invoice(Order $order)
+    {
+        return response(OrderPdf::invoice($order), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="invoice-'.$order->order_number.'.pdf"',
+        ]);
+    }
+
+    public function deliverySlip(Order $order)
+    {
+        return response(OrderPdf::deliverySlip($order), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="delivery-slip-'.$order->order_number.'.pdf"',
+        ]);
     }
 
     public function updateStatus(Request $request, Order $order)

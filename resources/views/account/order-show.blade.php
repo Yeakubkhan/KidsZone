@@ -3,7 +3,10 @@
 @section('panel')
     <div class="panel-head">
         <h1>Order {{ $order->order_number }}</h1>
-        <span class="status status-{{ $order->status }}">{{ $order->status_label }}</span>
+        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <a href="{{ route('account.orders.invoice', $order) }}" class="btn btn-sm"><i class="fa-solid fa-file-invoice"></i> Download Invoice</a>
+            <span class="status status-{{ $order->status }}">{{ $order->status_label }}</span>
+        </span>
     </div>
     <div class="card" style="margin-bottom:22px">
         <h3 style="margin-top:0">Order tracking</h3>

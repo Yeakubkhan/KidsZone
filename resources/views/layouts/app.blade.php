@@ -29,15 +29,33 @@
             <span class="logo-text"><b>Kids<span>Zone</span></b><small>Happy Kids, Happy Shopping</small></span>
         </a>
 
+        @php
+            $navCategories = \App\Models\Category::active()
+                ->withCount(['products' => fn ($q) => $q->active()])
+                ->orderBy('sort_order')->get();
+            $currentCategory = request('category');
+        @endphp
         <nav class="main-nav" aria-label="Main navigation">
             <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
             <a href="{{ route('shop') }}" class="{{ request()->routeIs('shop') ? 'active' : '' }}">Shop</a>
-            <span class="nav-dropdown">
-                <a href="{{ route('shop') }}">Categories <i class="fa-solid fa-chevron-down" style="font-size:10px"></i></a>
-                <span class="nav-dropdown-menu">
-                    @foreach(\App\Models\Category::active()->orderBy('sort_order')->get() as $navCategory)
-                        <a href="{{ route('shop', ['category' => $navCategory->slug]) }}">{{ $navCategory->name }}</a>
-                    @endforeach
+            <span class="nav-dropdown" data-nav-dropdown>
+                <button type="button" class="nav-dropdown-toggle {{ $currentCategory ? 'active' : '' }}"
+                        aria-haspopup="true" aria-expanded="false" data-nav-dropdown-toggle>
+                    Categories <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                </button>
+                <span class="nav-dropdown-menu" role="menu">
+                    <span class="nav-dropdown-card">
+                        <a href="{{ route('shop') }}" role="menuitem" class="{{ request()->routeIs('shop') && ! $currentCategory ? 'active' : '' }}">
+                            <span><i class="fa-solid fa-layer-group"></i> All Categories</span>
+                        </a>
+                        @foreach($navCategories as $navCategory)
+                            <a href="{{ route('shop', ['category' => $navCategory->slug]) }}" role="menuitem"
+                               class="{{ $currentCategory === $navCategory->slug ? 'active' : '' }}">
+                                <span><i class="fa-solid fa-tag"></i> {{ $navCategory->name }}</span>
+                                <span class="nav-count">{{ $navCategory->products_count }}</span>
+                            </a>
+                        @endforeach
+                    </span>
                 </span>
             </span>
             <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About</a>
@@ -80,9 +98,18 @@
         </form>
         <a href="{{ route('home') }}">Home</a>
         <a href="{{ route('shop') }}">Shop</a>
-        @foreach(\App\Models\Category::active()->orderBy('sort_order')->get() as $navCategory)
-            <a href="{{ route('shop', ['category' => $navCategory->slug]) }}">{{ $navCategory->name }}</a>
-        @endforeach
+        <button type="button" class="mobile-submenu-toggle" aria-expanded="false" data-mobile-submenu-toggle>
+            Categories <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="mobile-submenu" data-mobile-submenu>
+            <a href="{{ route('shop') }}">All Categories</a>
+            @foreach($navCategories as $navCategory)
+                <a href="{{ route('shop', ['category' => $navCategory->slug]) }}"
+                   class="{{ $currentCategory === $navCategory->slug ? 'active' : '' }}">
+                    {{ $navCategory->name }} <span class="nav-count">{{ $navCategory->products_count }}</span>
+                </a>
+            @endforeach
+        </div>
         <a href="{{ route('about') }}">About</a>
         <a href="{{ route('contact') }}">Contact</a>
         <a href="{{ route('track') }}">Track Order</a>

@@ -33,7 +33,9 @@ No Vite/npm build is required to run the site — CSS and JavaScript are plain f
   stock, SKU, brand, age group, featured/active toggles, search + category filter
 - Categories: create/edit/delete (a category with products cannot be deleted), image upload or URL
 - Orders: status filter, search by order number/phone/name, order detail,
-  update order status + payment status (cancelling restores stock once)
+  update order status + payment status (cancelling restores stock once),
+  download invoice PDF + delivery slip PDF from the orders list or order detail
+  (customers can also download their own invoice from their account)
 - Customers list, reviews moderation, coupons CRUD, contact messages, newsletter subscribers
 
 ### Roles

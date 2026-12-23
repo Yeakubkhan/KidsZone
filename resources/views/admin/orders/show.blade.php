@@ -3,7 +3,11 @@
 @section('panel')
     <div class="panel-head">
         <h1>Order {{ $order->order_number }}</h1>
-        <a href="{{ route('admin.orders.index') }}" class="btn btn-outline btn-sm">Back to orders</a>
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="{{ route('admin.orders.invoice', $order) }}" class="btn btn-sm"><i class="fa-solid fa-file-invoice"></i> Download Invoice</a>
+            <a href="{{ route('admin.orders.delivery-slip', $order) }}" class="btn btn-navy btn-sm"><i class="fa-solid fa-truck"></i> Delivery Slip</a>
+            <a href="{{ route('admin.orders.index') }}" class="btn btn-outline btn-sm">Back to orders</a>
+        </span>
     </div>
     <div class="card" style="margin-bottom:22px">
         @include('partials.order-timeline', ['order' => $order])

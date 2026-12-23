@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
         Route::get('/orders/{order}', [AccountController::class, 'orderShow'])->name('orders.show');
         Route::post('/orders/{order}/cancel', [AccountController::class, 'cancelOrder'])->name('orders.cancel');
+        Route::get('/orders/{order}/invoice', [AccountController::class, 'invoice'])->name('orders.invoice');
         Route::get('/wishlist', [AccountController::class, 'wishlist'])->name('wishlist');
         Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
         Route::post('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
@@ -72,6 +73,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::get('/orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+    Route::get('/orders/{order}/delivery-slip', [AdminOrderController::class, 'deliverySlip'])->name('orders.delivery-slip');
     Route::get('/customers', [AdminMiscController::class, 'customers'])->name('customers');
     Route::get('/reviews', [AdminMiscController::class, 'reviews'])->name('reviews');
     Route::delete('/reviews/{review}', [AdminMiscController::class, 'destroyReview'])->name('reviews.destroy');

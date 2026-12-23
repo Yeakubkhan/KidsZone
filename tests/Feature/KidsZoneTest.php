@@ -200,3 +200,85 @@ test('registration always creates a customer, never an admin', function () {
 
     expect(User::where('email', 'parent@example.com')->firstOrFail()->role)->toBe('customer');
 });
+
+function kzOrder(User $customer, array $attributes = []): Order
+{
+    $product = kzProduct();
+    $order = Order::create(array_merge([
+        'order_number' => 'KZ-TEST-'.uniqid(),
+        'user_id' => $customer->id,
+        'customer_name' => $customer->name,
+        'phone' => '01700000002',
+        'email' => $customer->email,
+        'address' => 'House 10, Road 5, Dhanmondi',
+        'city' => 'Dhaka',
+        'subtotal' => 1250,
+        'discount' => 0,
+        'delivery_charge' => 60,
+        'total' => 1310,
+        'payment_method' => 'cod',
+        'payment_status' => 'unpaid',
+        'status' => 'pending',
+    ], $attributes));
+    $order->items()->create([
+        'product_id' => $product->id,
+        'product_name' => $product->name,
+        'price' => 1250,
+        'quantity' => 1,
+        'subtotal' => 1250,
+    ]);
+
+    return $order;
+}
+
+test('home page has an accessible categories dropdown toggle', function () {
+    kzProduct();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('data-nav-dropdown-toggle', false)
+        ->assertSee('aria-haspopup="true"', false)
+        ->assertSee('aria-expanded="false"', false)
+        ->assertSee('All Categories')
+        ->assertSee('data-mobile-submenu-toggle', false);
+});
+
+test('admin can download invoice and delivery slip PDFs', function () {
+    $order = kzOrder(kzCustomer());
+
+    $invoice = $this->actingAs(kzAdmin())->get(route('admin.orders.invoice', $order));
+    $invoice->assertOk();
+    expect($invoice->headers->get('content-type'))->toContain('application/pdf')
+        ->and($invoice->headers->get('content-disposition'))->toContain('invoice-'.$order->order_number.'.pdf')
+        ->and(str_starts_with($invoice->getContent(), '%PDF'))->toBeTrue()
+        ->and(strlen($invoice->getContent()))->toBeGreaterThan(1000);
+
+    $slip = $this->actingAs(kzAdmin())->get(route('admin.orders.delivery-slip', $order));
+    $slip->assertOk();
+    expect($slip->headers->get('content-type'))->toContain('application/pdf')
+        ->and($slip->headers->get('content-disposition'))->toContain('delivery-slip-'.$order->order_number.'.pdf')
+        ->and(str_starts_with($slip->getContent(), '%PDF'))->toBeTrue()
+        ->and($slip->getContent())->toContain('DELIVERY SLIP');
+});
+
+test('customer and guest cannot download admin invoice or delivery slip', function () {
+    $customer = kzCustomer();
+    $order = kzOrder($customer);
+
+    $this->actingAs($customer)->get(route('admin.orders.invoice', $order))->assertForbidden();
+    $this->actingAs($customer)->get(route('admin.orders.delivery-slip', $order))->assertForbidden();
+    auth()->logout();
+    $this->get(route('admin.orders.invoice', $order))->assertRedirect(route('login'));
+});
+
+test('customer can download own invoice but not another customers', function () {
+    $owner = kzCustomer();
+    $other = kzCustomer();
+    $order = kzOrder($owner);
+
+    $response = $this->actingAs($owner)->get(route('account.orders.invoice', $order));
+    $response->assertOk();
+    expect(str_starts_with($response->getContent(), '%PDF'))->toBeTrue();
+
+    $this->actingAs($other)->get(route('account.orders.invoice', $order))->assertForbidden();
+});
