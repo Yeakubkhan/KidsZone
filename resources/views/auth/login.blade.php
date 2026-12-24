@@ -17,10 +17,10 @@
         <button class="btn btn-block" type="submit">Login</button>
     </form>
     <p style="text-align:center;margin:18px 0 0">New to KidsZone? <a href="{{ route('register') }}" style="color:var(--orange);font-weight:700">Create an account</a></p>
-    <div class="demo-box">
+    {{-- <div class="demo-box">
         <b>Demo accounts</b><br>
         Admin: admin@kidszone.test / password<br>
         Customer: customer@kidszone.test / password
-    </div>
+    </div> --}}
 </div></div></div>
 @endsection
