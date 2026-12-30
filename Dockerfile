@@ -17,4 +17,4 @@ RUN composer dump-autoload --optimize \
 ENV APP_ENV=production APP_DEBUG=false DB_CONNECTION=sqlite \
     SESSION_DRIVER=file CACHE_STORE=file QUEUE_CONNECTION=sync LOG_CHANNEL=stderr
 EXPOSE 10000
-CMD ["sh", "-c", "[ -f .env ] || cp .env.example .env; php artisan key:generate --force --no-interaction && php artisan migrate:fresh --seed --force && php artisan storage:link || true; php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+CMD ["sh", "-c", "cp -f .env.example .env; sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s|^APP_URL=.*|APP_URL=https://kidszone-demo.onrender.com|; s/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/; s|^DB_DATABASE=.*|DB_DATABASE=/app/database/database.sqlite|; s/^SESSION_DRIVER=.*/SESSION_DRIVER=file/; s/^CACHE_STORE=.*/CACHE_STORE=file/; s/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env; rm -f bootstrap/cache/config.php; touch database/database.sqlite; php artisan key:generate --force --no-interaction && php artisan migrate:fresh --seed --force && php artisan storage:link || true; php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
