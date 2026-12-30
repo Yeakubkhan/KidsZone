@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: kidszone-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: KidsZone
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: APP_URL
+        value: https://kidszone-demo.onrender.com
+      - key: ASSET_URL
+        value: https://kidszone-demo.onrender.com
